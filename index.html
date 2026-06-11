@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wiskunde A oefentool · HAVO examen</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#1f2540; --muted:#5b6486;
+  --line:#e6e9f5; --accent:#5b6cff; --accent-soft:#eef0ff;
+  --good:#1aa06d; --good-soft:#e6f7ef; --bad:#e15b64; --bad-soft:#fdeced;
+  --warn:#e0a106; --shadow:0 6px 24px rgba(40,50,90,.08);
+  --r:16px; --maxw:880px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+/* ---------- Layout ---------- */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:280px;flex:0 0 280px;background:#fff;border-right:1px solid var(--line);
+  padding:20px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 14px;}
+.brand .logo{font-size:26px}
+.brand h1{font-size:16px;margin:0;line-height:1.2}
+.brand p{margin:0;font-size:12px;color:var(--muted)}
+.navlist{list-style:none;margin:8px 0 0;padding:0}
+.navlist li{margin:2px 0}
+.navbtn{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;
+  background:transparent;padding:9px 10px;border-radius:10px;cursor:pointer;
+  font-size:13.5px;color:var(--ink);font-family:inherit;transition:.15s;
+}
+.navbtn:hover{background:var(--accent-soft)}
+.navbtn.active{background:var(--accent);color:#fff;font-weight:600}
+.navbtn .ic{width:24px;text-align:center;font-size:16px}
+.navbtn .nr{font-size:11px;opacity:.7}
+.navbtn .check{margin-left:auto;color:var(--good);font-weight:700}
+.navbtn.active .check{color:#fff}
+.progwrap{margin:14px 8px 4px;font-size:12px;color:var(--muted)}
+.progbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.progbar > i{display:block;height:100%;background:var(--good);width:0;transition:width .4s}
+.resetbtn{margin:14px 8px;font-size:11.5px;color:var(--muted);background:none;border:0;cursor:pointer;text-decoration:underline}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{display:none}
+.content{max-width:var(--maxw);width:100%;margin:0 auto;padding:34px 22px 80px}
+
+/* ---------- Headings & cards ---------- */
+.mod-head{margin-bottom:18px}
+.mod-tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--accent);background:var(--accent-soft);
+  padding:4px 10px;border-radius:99px}
+.mod-head h2{font-size:27px;margin:12px 0 6px;line-height:1.15}
+.mod-head .lead{color:var(--muted);font-size:15.5px;margin:0;max-width:60ch}
+.exam-link{font-size:12.5px;color:var(--muted);margin-top:8px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:22px 22px;margin:18px 0;box-shadow:var(--shadow)}
+.card h3{margin:0 0 10px;font-size:18px;display:flex;align-items:center;gap:9px}
+.card h3 .em{font-size:20px}
+.card p{margin:9px 0}
+.section-kicker{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+
+.hook{background:linear-gradient(135deg,var(--accent-soft),#fff);border-left:4px solid var(--accent)}
+.callout{border-radius:12px;padding:14px 16px;margin:14px 0;font-size:14.5px}
+.callout.tip{background:#fff8e6;border:1px solid #f3e2ad}
+.callout.key{background:var(--accent-soft);border:1px solid #d9ddff}
+.callout.warn{background:var(--bad-soft);border:1px solid #f6cdd0}
+.callout > b{display:block;margin-bottom:2px}
+
+ul.clean{margin:8px 0;padding-left:20px}
+ul.clean li{margin:5px 0}
+
+/* ---------- Formulas ---------- */
+.fml{font-family:'Cambria Math','Georgia',serif;font-size:18px;background:#fbfbff;
+  border:1px dashed #d7dbf3;border-radius:10px;padding:10px 14px;display:inline-block;
+  margin:6px 0;line-height:2}
+.fml.block{display:block;text-align:center}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 .18em;font-size:.95em}
+.frac>.num{border-bottom:1.6px solid currentColor;padding:0 .35em}
+.frac>.den{padding:2px .35em 0}
+.var{font-style:italic}
+sub,sup{font-size:.72em}
+
+/* ---------- Interactive graph ---------- */
+.widget{margin-top:6px}
+.plotwrap{background:#fcfdff;border:1px solid var(--line);border-radius:12px;padding:8px;overflow:hidden}
+svg.plot{display:block;width:100%;height:auto;touch-action:none}
+.controls{display:flex;flex-wrap:wrap;gap:14px 26px;margin:14px 4px 4px}
+.ctrl{flex:1 1 200px;min-width:180px}
+.ctrl label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px}
+.ctrl label .val{color:var(--accent);font-variant-numeric:tabular-nums}
+.ctrl input[type=range]{width:100%;accent-color:var(--accent)}
+.readout{margin-top:12px;font-size:14.5px;background:var(--accent-soft);border-radius:10px;padding:10px 14px}
+.readout b{font-variant-numeric:tabular-nums}
+.toggle-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;font-size:13px;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ---------- Worked example (step reveal) ---------- */
+.worked .q{background:#f7f8ff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14.5px}
+.worked .q .pts{float:right;font-size:12px;color:var(--muted)}
+.steps{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.step{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;
+  padding:12px 14px;background:#fff;animation:fade .3s ease}
+.step .n{font-size:11.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.step .why{color:var(--muted);font-size:13.5px;margin-top:4px}
+.step.final{border-left-color:var(--good);background:var(--good-soft)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.btn{font-family:inherit;font-size:14px;font-weight:600;border-radius:10px;border:1px solid var(--accent);
+  background:var(--accent);color:#fff;padding:9px 16px;cursor:pointer;transition:.15s}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:#fff;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.btnrow{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+
+/* ---------- Practice (input + check) ---------- */
+.prac .q{font-size:15px;margin-bottom:10px}
+.prac .q .pts{float:right;font-size:12px;color:var(--muted)}
+.answer-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.answer-row input[type=text]{font-family:inherit;font-size:15px;padding:9px 12px;border:1.5px solid var(--line);
+  border-radius:10px;width:150px}
+.answer-row input:focus{outline:none;border-color:var(--accent)}
+.unit{color:var(--muted);font-size:14px}
+.feedback{margin-top:12px;border-radius:10px;padding:11px 14px;font-size:14px;display:none}
+.feedback.show{display:block;animation:fade .25s}
+.feedback.ok{background:var(--good-soft);color:#0c6b46;border:1px solid #b6e6cf}
+.feedback.no{background:var(--bad-soft);color:#a3343c;border:1px solid #f4c6c9}
+.hintbox{margin-top:10px;border-radius:10px;padding:11px 14px;background:#fff8e6;border:1px solid #f0dca0;font-size:14px;display:none}
+.hintbox.show{display:block;animation:fade .25s}
+.sol{margin-top:12px;display:none}
+.sol.show{display:block;animation:fade .25s}
+
+/* ---------- Quiz ---------- */
+.quiz .q{font-weight:600;margin-bottom:10px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer;background:#fff;font-size:14.5px;transition:.12s}
+.opt:hover{border-color:var(--accent)}
+.opt.correct{background:var(--good-soft);border-color:var(--good)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.opt.locked{cursor:default}
+.quiz-exp{margin-top:10px;font-size:13.5px;color:var(--muted);display:none}
+.quiz-exp.show{display:block}
+.quiz-score{margin-top:16px;font-size:15px;font-weight:600}
+.celebrate{background:var(--good-soft);border:1px solid #b6e6cf;border-radius:12px;padding:16px;text-align:center;margin-top:16px}
+
+/* ---------- Footer nav ---------- */
+.pager{display:flex;justify-content:space-between;margin-top:34px;gap:12px}
+.pager .btn{flex:0 0 auto}
+
+/* ---------- Mobile ---------- */
+.hamburger{display:none}
+.backdrop{display:none}
+@media(max-width:860px){
+  .sidebar{position:fixed;left:0;top:0;z-index:40;transform:translateX(-100%);transition:transform .25s;box-shadow:var(--shadow)}
+  .sidebar.open{transform:none}
+  .backdrop.show{display:block;position:fixed;inset:0;background:rgba(20,25,50,.4);z-index:30}
+  .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;
+    background:#fff;border-bottom:1px solid var(--line);padding:12px 16px}
+  .hamburger{display:block;font-size:22px;background:none;border:0;cursor:pointer}
+  .topbar .t{font-weight:700;font-size:15px}
+  .content{padding:22px 16px 70px}
+  .mod-head h2{font-size:23px}
+  .ctrl{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="logo">📐</span>
+      <div><h1>Wiskunde A</h1><p>HAVO examen · oefentool</p></div>
+    </div>
+    <div class="progwrap">
+      Voortgang: <span id="progtext">0 / 0</span>
+      <div class="progbar"><i id="progfill"></i></div>
+    </div>
+    <ul class="navlist" id="navlist"></ul>
+    <button class="resetbtn" id="resetbtn">voortgang wissen</button>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+  <main class="main">
+    <div class="topbar">
+      <button class="hamburger" id="hamburger">☰</button>
+      <span class="t" id="topbar-title">Wiskunde A</span>
+    </div>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<script>
+/* =====================================================================
+   MODULE-INHOUD  (data) — staat vóór de engine zodat window.MODULES_DATA bestaat
+   ===================================================================== */
+window.MODULES_DATA = [];
+const M = window.MODULES_DATA;
+
+/* ---------- MODULE 0 — Welkom & rekenbasis ---------- */
+M.push({
+  id:"basis", nr:0, icon:"👋", title:"Welkom & rekenbasis",
+  lead:"Begin hier. Eerst leg ik uit hoe je deze tool gebruikt, daarna frissen we de basis op die je in bijna élke examenvraag nodig hebt: <b>procenten</b> en de <b>groeifactor</b>.",
+  sections:[
+    {type:"theory", hook:true, em:"🧭", title:"Hoe werkt deze oefentool?",
+      html:"<p>Elke module heeft steeds dezelfde opbouw, zodat je nooit hoeft te zoeken:</p>"+
+        "<ul class='clean'>"+
+        "<li>📊 <b>Speel met de grafiek</b> — schuif aan de knoppen en zie meteen wat een getal doet.</li>"+
+        "<li>📝 <b>Voorgedaan</b> — een échte examenvraag, stap voor stap. Klik op <i>Volgende stap</i>.</li>"+
+        "<li>✏️ <b>Zelf oefenen</b> — typ je antwoord, krijg meteen feedback en hints.</li>"+
+        "<li>🎯 <b>Mini-quiz</b> — check of het blijft hangen. Je voortgang wordt automatisch opgeslagen (✓ in het menu).</li>"+
+        "</ul>",
+      callouts:[{kind:"tip",title:"💛 Belangrijk",html:"Je hóéft niet alles in één keer te snappen. Lees rustig, speel met de grafieken, en als iets fout gaat: dat is precies hoe je leert. Niemand kijkt mee."}]
+    },
+    {type:"theory", em:"%", title:"Procenten — wat betekenen ze echt?",
+      html:"<p>Procent betekent letterlijk <b>‘per honderd’</b>. <span class='var'>15%</span> is hetzelfde als <span class='fml'>15/100 = 0,15</span>.</p>"+
+        "<p><b>x% van een getal</b> bereken je door te vermenigvuldigen met dat kommagetal:</p>"+
+        "<div class='fml block'>15% van 80 = 0,15 × 80 = 12</div>"+
+        "<p><b>Procentuele toename of afname</b> reken je zo uit:</p>"+
+        "<div class='fml block'><span class='frac'><span class='num'>nieuw − oud</span><span class='den'>oud</span></span> × 100%</div>"+
+        "<p>Voorbeeld: van 80 naar 92 → (92 − 80)/80 × 100% = 15% erbij.</p>",
+      callouts:[{kind:"key",title:"🔑 De groeifactor — onthoud dit goed",html:"In plaats van ‘+15%’ rekenen we vaak met een <b>groeifactor</b>: het getal waar je mee vermenigvuldigt.<br>• +15% → groeifactor <b>1,15</b> &nbsp;(want 100% + 15% = 115% = 1,15)<br>• −8% → groeifactor <b>0,92</b> &nbsp;(want 100% − 8% = 92% = 0,92)<br>Regel: <b>groeifactor = 1 + (percentage/100)</b>."}]
+    },
+    {type:"graph", kind:"percent", title:"Speel: wat doet een groeipercentage?",
+      intro:"Schuif het percentage. Zie hoe de groeifactor verandert en wat er over meerdere jaren gebeurt.", cfg:{p:10,start:100}},
+    {type:"worked", title:"Voorgedaan — van percentage naar groeifactor", pts:2,
+      question:"Een abonnement kost €80 per maand en wordt met 15% duurder. Bereken (a) de nieuwe prijs en (b) de groeifactor.",
+      steps:[
+        {text:"<b>a)</b> 15% van 80 = 0,15 × 80 = <b>€12</b> erbij.", why:"‘Van’ betekent vermenigvuldigen met het kommagetal: 15% = 0,15."},
+        {text:"Nieuwe prijs = 80 + 12 = <b>€92</b>.", why:"De toename optellen bij de oude prijs."},
+        {text:"<b>b)</b> Groeifactor = 1 + 15/100 = <b>1,15</b>.", why:"Sneller: 80 × 1,15 = 92 in één keer."},
+        {text:"Check: 80 × 1,15 = 92 ✓", why:"Vermenigvuldigen met de groeifactor geeft direct de nieuwe waarde."}
+      ]},
+    {type:"practice", title:"Zelf oefenen — procenten & groeifactor",
+      items:[
+        {question:"Een telefoon kost €250 en wordt 12% duurder. Wat is de nieuwe prijs?", unit:"€", answer:280, tol:0.5,
+          hints:["Groeifactor bij +12% is 1,12.","Reken 250 × 1,12."], solution:"Groeifactor = 1,12. Nieuwe prijs = 250 × 1,12 = <b>€280</b>."},
+        {question:"Een prijs daalt van €60 naar €45. Met hoeveel procent daalt de prijs?", unit:"%", answer:25, tol:0.5,
+          hints:["Gebruik (nieuw − oud)/oud × 100%.","(45 − 60)/60 × 100% = −25%, dus 25% daling."], solution:"(45 − 60)/60 × 100% = −25%, dus een daling van <b>25%</b>."},
+        {question:"Welke groeifactor hoort bij een afname van 8% per jaar?", unit:"", answer:0.92, tol:0.005,
+          hints:["100% − 8% = 92%.","92% = 0,92."], solution:"Groeifactor = 1 − 0,08 = <b>0,92</b>."}
+      ]},
+    {type:"quiz", title:"Mini-quiz — basis",
+      items:[
+        {question:"Welke groeifactor hoort bij een toename van 20%?", options:["1,02","1,20","0,20","2,0"], correct:1, explanation:"100% + 20% = 120% = 1,20."},
+        {question:"Iets wordt vermenigvuldigd met 0,85. Wat gebeurt er?", options:["15% erbij","85% erbij","15% eraf","85% eraf"], correct:2, explanation:"0,85 = 85% van de oude waarde, dus 15% eraf."},
+        {question:"Van 200 naar 250 is een toename van …", options:["20%","25%","50%","2,5%"], correct:1, explanation:"(250−200)/200 × 100% = 25%."}
+      ]}
+  ]
+});
+
+/* ---------- MODULE 1 — Lineaire verbanden ---------- */
+M.push({
+  id:"lineair", nr:1, icon:"📈", title:"Lineaire verbanden",
+  exam:"vraag 1, 4 en 5",
+  lead:"Een <b>lineair</b> verband betekent: er komt elke stap <b>evenveel</b> bij (of eraf). Denk aan een trap met gelijke treden. De formule is <span class='fml'>y = a·t + b</span>.",
+  sections:[
+    {type:"theory", hook:true, em:"🪜", title:"Het idee: gelijke stappen",
+      html:"<p>Stel: je spaart en er komt <b>elke maand €5 bij</b>. Dat is lineair — de toename is steeds hetzelfde. Op een grafiek krijg je dan een <b>rechte lijn</b>.</p>"+
+        "<p>De formule van een rechte lijn is:</p>"+
+        "<div class='fml block'>y = <span style='color:#e0a106'>a</span>·t + <span style='color:#1aa06d'>b</span></div>"+
+        "<ul class='clean'>"+
+        "<li><span style='color:#1aa06d'><b>b</b></span> = de <b>startwaarde</b> (waar je begint, bij t = 0).</li>"+
+        "<li><span style='color:#e0a106'><b>a</b></span> = het <b>hellingsgetal</b>: hoeveel y verandert per stap van 1. Positief = stijgen, negatief = dalen.</li>"+
+        "</ul>",
+      callouts:[{kind:"key",title:"🔑 Hellingsgetal berekenen",html:"Heb je twee punten? Dan is<br><div class='fml'>a = <span class='frac'><span class='num'>verschil in y</span><span class='den'>verschil in t</span></span> = <span class='frac'><span class='num'>y₂ − y₁</span><span class='den'>t₂ − t₁</span></span></div><br>Daarna vul je één punt in om <b>b</b> te vinden."}]
+    },
+    {type:"graph", kind:"linear", title:"Speel: helling en startwaarde",
+      intro:"Schuif aan <b>a</b> (helling) en <b>b</b> (startwaarde). Let op de gele driehoek: dat is de helling.", cfg:{a:2,b:5,ymax:30}},
+    {type:"worked", title:"Voorgedaan — examenvraag 4 (verbrande bos)", pts:3,
+      intro:"De verbrande bosoppervlakte volgt een rechte lijn <span class='fml'>B = …·t + …</span>, met t het aantal jaren na 2003. Uit de figuur lees je af: in 2004 is B = 75, in 2011 is B = 60.",
+      question:"Bereken de twee getallen in de formule B = …·t + … aan de hand van 2004 en 2011. Geef de getallen in één decimaal.",
+      steps:[
+        {text:"2004 is 1 jaar na 2003 → <b>t = 1</b>, en daar is B = 75. 2011 is 8 jaar na 2003 → <b>t = 8</b>, en daar is B = 60. Punten: <b>(1, 75)</b> en <b>(8, 60)</b>.", why:"t telt vanaf 2003, dus trek 2003 van het jaartal af."},
+        {text:"Hellingsgetal a = (60 − 75) / (8 − 1) = −15 / 7 = <b>−2,14…</b> ≈ <b>−2,1</b>.", why:"Verschil in B gedeeld door verschil in t. Het is negatief want B daalt."},
+        {text:"Vul punt (1, 75) in: 75 = −2,14 · 1 + b → b = 75 + 2,14 = <b>77,1…</b>.", why:"Eén punt invullen en b vrijmaken."},
+        {text:"Antwoord: <b>B = −2,1·t + 77,1</b>.", why:"Officieel antwoord: −2,1 en 77,1."}
+      ]},
+    {type:"worked", title:"Voorgedaan — examenvraag 5 (fitnesscentra)", pts:4,
+      intro:"Op 1 jan 2015 waren er 1970 fitnesscentra, op 1 jan 2019 lineair gegroeid tot 2200. Wanneer zijn er voor het eerst meer dan 3000?",
+      question:"Bereken op 1 januari van welk jaar er voor het eerst meer dan 3000 fitnesscentra zullen zijn.",
+      steps:[
+        {text:"Toename van 2015 tot 2019 = 2200 − 1970 = <b>230</b>, in 4 jaar.", why:"Eerst kijken hoeveel erbij kwam en over hoeveel jaar."},
+        {text:"Per jaar: 230 / 4 = <b>57,5</b> centra per jaar.", why:"Lineair = elk jaar evenveel erbij, dus delen door het aantal jaren."},
+        {text:"Vanaf 2200 moet je naar boven de 3000: 3000 − 2200 = <b>800</b> erbij.", why:"We rekenen vanaf het laatste bekende jaar (2019)."},
+        {text:"800 / 57,5 = <b>13,9…</b> jaar. Na 13 jaar: 2200 + 13·57,5 = 2947,5 (nog niet). Na 14 jaar: 3005 (wel!).", why:"13,9 jaar betekent: pas ná het 14e hele jaar zit je boven de 3000."},
+        {text:"1 januari 2019 + 14 jaar = <b>1 januari 2033</b>.", why:"Officieel antwoord: 2033."}
+      ]},
+    {type:"practice", title:"Zelf oefenen — lineair",
+      items:[
+        {question:"Examenvraag 1-stijl: bos was in 1990 4240 (miljoen ha). Er verdwijnt 78,4 + 51,7 + 47,4 = 177,5 in totaal. Hoeveel is er in 2020? (heel getal)", unit:"miljoen ha", answer:4063, tol:1,
+          hints:["Trek het totale verlies af van 4240.","4240 − 177,5 = 4062,5, afgerond 4063."], solution:"4240 − 177,5 = 4062,5 → <b>4063</b> miljoen ha."},
+        {question:"Een lijn gaat door (2, 10) en (6, 22). Wat is het hellingsgetal a?", unit:"", answer:3, tol:0.05,
+          hints:["a = (y₂−y₁)/(t₂−t₁).","(22−10)/(6−2) = 12/4."], solution:"a = (22 − 10)/(6 − 2) = 12/4 = <b>3</b>."},
+        {question:"Bij de formule N = 4·t + 12, bij welke t is N = 40?", unit:"", answer:7, tol:0.05,
+          hints:["Vul in: 40 = 4t + 12.","40 − 12 = 28, dan delen door 4."], solution:"40 = 4t + 12 → 4t = 28 → t = <b>7</b>."}
+      ]},
+    {type:"quiz", title:"Mini-quiz — lineair",
+      items:[
+        {question:"Bij y = 3·t + 5: wat gebeurt er met y per stap van t?", options:["+5","+3","×3","−3"], correct:1, explanation:"Het hellingsgetal a = 3, dus elke stap +3."},
+        {question:"Een lijn start bij 10 en daalt met 2 per jaar. De formule is …", options:["y = 2t + 10","y = −2t + 10","y = 10t − 2","y = −10t + 2"], correct:1, explanation:"Startwaarde b = 10, helling a = −2 (dalen)."},
+        {question:"Waaraan herken je een lineair verband in een tabel?", options:["De waarde verdubbelt steeds","Er komt elke stap evenveel bij","Het percentage is steeds gelijk","De grafiek is een kromme"], correct:1, explanation:"Lineair = gelijke toe-/afname per stap (rechte lijn)."}
+      ]}
+  ]
+});
+
+/* ---------- MODULE 2 — Procentuele veranderingen vergelijken ---------- */
+M.push({
+  id:"procenten", nr:2, icon:"📊", title:"Procenten vergelijken",
+  exam:"vraag 6",
+  lead:"Hoe vergelijk je groepen eerlijk? Niet met ‘hoeveel erbij’, maar met de <b>procentuele</b> verandering. En wat gebeurt er als iets meerdere jaren achter elkaar groeit?",
+  sections:[
+    {type:"theory", hook:true, em:"⚖️", title:"Waarom procenten eerlijker vergelijken",
+      html:"<p>Groep A groeit van 10 naar 13 (+3). Groep B van 100 naar 120 (+20). Welke groeide ‘harder’?</p>"+
+        "<p>In absolute aantallen lijkt B groter (+20 vs +3). Maar <b>procentueel</b> groeide A veel harder:</p>"+
+        "<div class='fml block'>A: 3/10 = <b>30%</b> &nbsp;&nbsp; B: 20/100 = <b>20%</b></div>"+
+        "<p>Daarom kijken we naar het <b>percentage</b> als we ongelijke groepen vergelijken.</p>",
+      callouts:[{kind:"key",title:"🔑 Procentuele toename",html:"<div class='fml'><span class='frac'><span class='num'>nieuw − oud</span><span class='den'>oud</span></span> × 100%</div><br>Let op: je deelt altijd door het <b>oude</b> (begin)getal."}]
+    },
+    {type:"theory", em:"🔁", title:"Herhaalde groei — niet zomaar optellen!",
+      html:"<p>Twee jaar achter elkaar +10% is <b>niet</b> +20%. Je vermenigvuldigt de groeifactoren:</p>"+
+        "<div class='fml block'>1,10 × 1,10 = 1,21 → dat is <b>+21%</b></div>"+
+        "<p>Dat extra procent komt doordat je het tweede jaar ook groeit over de groei van het eerste jaar.</p>"},
+    {type:"graph", kind:"percent", title:"Speel: groei over meerdere jaren",
+      intro:"Zet het percentage en zie hoe de waarde over 8 jaar oploopt. Merk op dat de stappen steeds groter worden.", cfg:{p:8,start:100}},
+    {type:"worked", title:"Voorgedaan — examenvraag 6 (fitnessklanten)", pts:3,
+      intro:"Klopt de bewering dat de procentuele toename van klanten van 2015→2019 het grootst is bij fitnesscentra met 10+ werknemers? Gegeven: 3–5 wn van 214 naar 226; 10+ wn van 1241 naar 1720. (0–3 wn en 5–10 wn dáálden.)",
+      question:"Onderzoek of de bewering juist is.",
+      steps:[
+        {text:"De groepen 0–3 wn (352→325) en 5–10 wn (322→315) <b>daalden</b> — geen toename, dus die vallen sowieso af.", why:"Een daling kan nooit de grootste toename zijn."},
+        {text:"3–5 wn: (226 − 214)/214 × 100% = 12/214 × 100% ≈ <b>5,6%</b>.", why:"Procentuele toename = verschil gedeeld door beginwaarde."},
+        {text:"10+ wn: (1720 − 1241)/1241 × 100% = 479/1241 × 100% ≈ <b>38,6%</b>.", why:"Zelfde formule, andere getallen."},
+        {text:"38,6% &gt; 5,6%, dus 10+ werknemers heeft de grootste procentuele toename. <b>De bewering is juist.</b>", why:"Officieel: de bewering klopt."}
+      ]},
+    {type:"practice", title:"Zelf oefenen — procenten vergelijken",
+      items:[
+        {question:"Van 250 naar 300: hoeveel procent toename?", unit:"%", answer:20, tol:0.5,
+          hints:["(300 − 250)/250 × 100%.","50/250 = 0,20."], solution:"(300 − 250)/250 × 100% = <b>20%</b>."},
+        {question:"Groep A: 80 → 100. Met hoeveel procent groeide A?", unit:"%", answer:25, tol:0.5,
+          hints:["(100 − 80)/80 × 100%.","20/80 = 0,25."], solution:"(100 − 80)/80 × 100% = <b>25%</b>."},
+        {question:"Iets groeit 2 jaar lang met 10% per jaar. Wat is de totale groeifactor?", unit:"", answer:1.21, tol:0.005,
+          hints:["Vermenigvuldig de groeifactoren: 1,10 × 1,10.","1,1 × 1,1 = 1,21."], solution:"1,10 × 1,10 = <b>1,21</b> (dus +21%, niet +20%)."}
+      ]},
+    {type:"quiz", title:"Mini-quiz — procenten",
+      items:[
+        {question:"Van 50 naar 60 is een toename van …", options:["10%","16,7%","20%","60%"], correct:2, explanation:"(60−50)/50 × 100% = 20%."},
+        {question:"Twee jaar achter elkaar +10%. Totaal is dat …", options:["+20%","+21%","+10%","+100%"], correct:1, explanation:"1,1 × 1,1 = 1,21 → +21%."},
+        {question:"Welke groeide procentueel het hardst?", options:["10 → 13","100 → 120","1000 → 1150","Even hard"], correct:0, explanation:"10→13 is +30%, 100→120 is +20%, 1000→1150 is +15%."}
+      ]}
+  ]
+});
+
+/* ---------- MODULE 3 — Exponentiële verbanden ---------- */
+M.push({
+  id:"exponentieel", nr:3, icon:"🚀", title:"Exponentiële groei",
+  exam:"vraag 2 en 3",
+  lead:"Bij <b>exponentiële</b> groei vermenigvuldig je elke stap met dezelfde <b>groeifactor</b>. De formule is <span class='fml'>N = b · g<sup>t</sup></span>. Klein begin, maar het loopt razendsnel op (of daalt langzaam uit).",
+  sections:[
+    {type:"theory", hook:true, em:"🦠", title:"Het idee: keer in plaats van plus",
+      html:"<p>Lineair = elke stap er hetzelfde getal <b>bij</b>. Exponentieel = elke stap <b>keer</b> hetzelfde getal.</p>"+
+        "<p>Voorbeeld: 100 → 110 → 121 → 133… (steeds × 1,1). De stappen worden steeds groter.</p>"+
+        "<div class='fml block'>N = <span style='color:#1aa06d'>b</span> · <span style='color:#e0a106'>g</span><sup>t</sup></div>"+
+        "<ul class='clean'><li><span style='color:#1aa06d'><b>b</b></span> = beginwaarde (bij t = 0).</li>"+
+        "<li><span style='color:#e0a106'><b>g</b></span> = groeifactor. g &gt; 1 = groei, 0 &lt; g &lt; 1 = afname.</li>"+
+        "<li><b>t</b> = aantal tijdstappen (meestal jaren).</li></ul>",
+      callouts:[{kind:"key",title:"🔑 Van een periode naar één jaar",html:"Ken je de groeifactor over <b>n</b> jaar, en wil je die per jaar? Neem de <b>n-de-machtswortel</b>:<br><div class='fml'>g<sub>jaar</sub> = (g<sub>periode</sub>)<sup>1/n</sup></div><br>Bijvoorbeeld: factor 1,03 over 15 jaar → per jaar 1,03<sup>1/15</sup>."}]
+    },
+    {type:"graph", kind:"exponential", title:"Speel: beginwaarde en groeifactor",
+      intro:"Schuif aan b en g. Zet g onder 1 voor afname. Klik ‘Lineair erbij’ om het verschil met een rechte lijn te zien.", cfg:{b:4,g:1.15}},
+    {type:"worked", title:"Voorgedaan — examenvraag 3 (doel bosgroei)", pts:4,
+      intro:"In 2030 moet de bosoppervlakte 3% groter zijn dan in 2015 (dus over 15 jaar). Welk vast groeipercentage per jaar hoort daarbij?",
+      question:"Bereken dit jaarlijkse groeipercentage. Geef je antwoord in één decimaal.",
+      steps:[
+        {text:"Van 2015 tot 2030 zijn 15 jaar. Totale groei +3% → totale groeifactor <b>1,03</b>.", why:"+3% betekent ×1,03 over de hele periode."},
+        {text:"Elk jaar dezelfde groeifactor g, dus g<sup>15</sup> = 1,03.", why:"15 jaar achter elkaar dezelfde factor."},
+        {text:"g = 1,03<sup>1/15</sup> = <b>1,00197…</b>", why:"De 15e-machtswortel: voer in 1,03^(1/15)."},
+        {text:"Groeipercentage = (1,00197 − 1) × 100% = 0,197% ≈ <b>0,2%</b> per jaar.", why:"Officieel antwoord: 0,2%."}
+      ]},
+    {type:"worked", title:"Voorgedaan — examenvraag 2 (bos exponentieel)", pts:3,
+      intro:"Bos in 1990 = 4240 miljoen ha. Per periode van 10 jaar: −0,19%/jaar, daarna −0,13%/jaar, daarna −0,12%/jaar. Hoeveel bos in 2020?",
+      question:"Bereken de bosoppervlakte in 2020 (heel getal miljoen ha).",
+      steps:[
+        {text:"Zet elk percentage om naar een groeifactor per jaar: −0,19% → <b>0,9981</b>; −0,13% → <b>0,9987</b>; −0,12% → <b>0,9988</b>.", why:"Afname: groeifactor = 1 − percentage/100."},
+        {text:"Elke periode duurt 10 jaar, dus elke factor tot de macht 10.", why:"10 jaar lang dezelfde jaarfactor."},
+        {text:"Totale groeifactor = 0,9981<sup>10</sup> × 0,9987<sup>10</sup> × 0,9988<sup>10</sup> ≈ <b>0,9569</b>.", why:"De drie perioden achter elkaar."},
+        {text:"4240 × 0,9569 ≈ 4057,3 → <b>4057</b> miljoen ha.", why:"Officieel antwoord: 4057."}
+      ]},
+    {type:"practice", title:"Zelf oefenen — exponentieel",
+      items:[
+        {question:"€500 groeit met 4% per jaar. Hoeveel na 5 jaar? (heel getal)", unit:"€", answer:608, tol:1.5,
+          hints:["Groeifactor 1,04, dus 500 × 1,04^5.","1,04^5 ≈ 1,2167."], solution:"500 × 1,04<sup>5</sup> = 500 × 1,2167 ≈ <b>€608</b>."},
+        {question:"Iets verdubbelt in 8 jaar. Wat is de groeifactor per jaar? (2 decimalen)", unit:"", answer:1.09, tol:0.01,
+          hints:["g^8 = 2, dus g = 2^(1/8).","2^(1/8) ≈ 1,0905."], solution:"g = 2<sup>1/8</sup> ≈ <b>1,09</b>."},
+        {question:"Afname 3% per jaar. Groeifactor over 5 jaar? (3 decimalen)", unit:"", answer:0.859, tol:0.005,
+          hints:["Per jaar 0,97, dus 0,97^5.","0,97^5 ≈ 0,8587."], solution:"0,97<sup>5</sup> ≈ <b>0,859</b>."}
+      ]},
+    {type:"quiz", title:"Mini-quiz — exponentieel",
+      items:[
+        {question:"Groeifactor 1,05 betekent per jaar …", options:["+5","+5%","×5","−5%"], correct:1, explanation:"1,05 = 105% van de vorige waarde, dus +5%."},
+        {question:"3 jaar met factor 1,1 per jaar geeft een totale factor van …", options:["3,3","1,3","1,331","1,1"], correct:2, explanation:"1,1 × 1,1 × 1,1 = 1,331."},
+        {question:"Je kent de factor over 12 jaar. De jaarfactor vind je met …", options:["delen door 12","× 12","tot de macht 1/12","tot de macht 12"], correct:2, explanation:"De 12e-machtswortel = tot de macht 1/12."}
+      ]}
+  ]
+});
+
+/* ---------- MODULE 4 — Modellen met grenswaarde ---------- */
+M.push({
+  id:"grenswaarde", nr:4, icon:"📉", title:"Grenswaarde (asymptoot)",
+  exam:"vraag 7, 8 en 9",
+  lead:"Soms moet een model <b>naar een maximum toe groeien</b> zonder er ooit overheen te gaan — denk aan een markt die ‘vol’ raakt. Dat kan een gewone <span class='fml'>N = b·g<sup>t</sup></span> niet. We gebruiken dan een formule met een <b>grenswaarde</b>.",
+  sections:[
+    {type:"theory", hook:true, em:"🧱", title:"Waarom N = b·gᵗ tekortschiet",
+      html:"<p>Stel een model moet aan drie eisen voldoen: (1) begint op 2,586, (2) blijft stijgen, (3) komt op den duur nét niet aan 3.</p>"+
+        "<p>Met <span class='fml'>N = b·g<sup>t</sup></span> kun je 1 en 2 wel: kies b = 2,586 en g &gt; 1. Maar dan groeit N <b>onbeperkt</b> door — er is geen plafond. Eis 3 lukt dus niet.</p>",
+      callouts:[{kind:"warn",title:"⚠️ Examenvraag 7",html:"Dat is precies wat je bij vraag 7 moet uitleggen: eis 1 ✔ (b = 2,586), eis 2 ✔ (g &gt; 1), eis 3 ✘ — want bij g &gt; 1 stijgt N zonder bovengrens."}]
+    },
+    {type:"theory", em:"🎯", title:"De formule met een grens",
+      html:"<p>Een formule die wél naar een grens kruipt heeft deze vorm:</p>"+
+        "<div class='fml block'>N = <span class='frac'><span class='num'>G</span><span class='den'>1 + a · g<sup>t</sup></span></span></div>"+
+        "<p>Hier is <b>G</b> de grenswaarde. Als 0 &lt; g &lt; 1, wordt g<sup>t</sup> steeds kleiner → de noemer kruipt naar 1 → N kruipt naar G, maar bereikt G nooit precies.</p>"+
+        "<p>De examenformule (vraag 8/9) is: <span class='fml'>N = 3 / (1 + 0,16 · 0,92<sup>t</sup>)</span>.</p>"},
+    {type:"graph", kind:"limit", title:"Speel: naar de grens toe",
+      intro:"De rode stippellijn is de grenswaarde G. Schuif g (tussen 0 en 1): de kromme stijgt en plakt steeds dichter tegen G aan, maar raakt hem nooit.", cfg:{G:3,a:0.16,g:0.92}},
+    {type:"worked", title:"Voorgedaan — examenvraag 8 (toon aan)", pts:4,
+      intro:"Toon aan dat N = 3 / (1 + 0,16 · 0,92ᵗ) aan alle drie de eisen voldoet: (1) start 2,586, (2) steeds toenemend, (3) op den duur nét niet 3.",
+      question:"Toon aan dat formule 2 aan alle drie de eisen voldoet.",
+      steps:[
+        {text:"<b>Eis 1:</b> vul t = 0 in. 0,92<sup>0</sup> = 1, dus N = 3 / (1 + 0,16 · 1) = 3 / 1,16 ≈ <b>2,586</b> ✓", why:"Elk getal tot de macht 0 is 1."},
+        {text:"<b>Eis 2:</b> als t groter wordt, wordt 0,92<sup>t</sup> kleiner (want 0,92 &lt; 1). Dus de noemer 1 + 0,16·0,92<sup>t</sup> wordt kleiner.", why:"Een dalende macht maakt de noemer kleiner."},
+        {text:"Een vast getal (3) gedeeld door iets dat steeds kleiner wordt, wordt steeds <b>groter</b>. Dus N neemt toe ✓", why:"Kleinere noemer ⇒ grotere uitkomst."},
+        {text:"<b>Eis 3:</b> voor grote t gaat 0,92<sup>t</sup> naar 0. Dan wordt de noemer 1 + 0 = 1, dus N → 3/1 = 3. Maar 0,92<sup>t</sup> wordt nooit precies 0, dus N komt <b>nét niet</b> aan 3 ✓", why:"De grenswaarde wordt benaderd, niet bereikt."}
+      ]},
+    {type:"worked", title:"Voorgedaan — examenvraag 9 (in welk jaar?)", pts:5,
+      intro:"In welk jaar ligt het aantal klanten voor het eerst minder dan 5% van de waarde 3 (miljoen) eronder? (t = jaren na 2019.)",
+      question:"Bereken in welk jaar N voor het eerst minder dan 5% van 3 af ligt.",
+      steps:[
+        {text:"5% van 3 = 0,15. ‘Minder dan 5% eronder’ betekent N &gt; 3 − 0,15 = <b>2,85</b>.", why:"We zoeken wanneer N de grens 2,85 passeert."},
+        {text:"Los op: 3 / (1 + 0,16 · 0,92<sup>t</sup>) = 2,85.", why:"Stel N gelijk aan de grenswaarde 2,85."},
+        {text:"→ 1 + 0,16·0,92<sup>t</sup> = 3/2,85 = 1,0526 → 0,16·0,92<sup>t</sup> = 0,0526 → 0,92<sup>t</sup> = 0,329.", why:"Herleiden tot een macht alleen."},
+        {text:"t = log(0,329) / log(0,92) ≈ <b>13,3</b>.", why:"Logaritme om de exponent vrij te maken (zie module 5)."},
+        {text:"13,3 jaar na 2019 → in <b>2032</b>.", why:"Officieel antwoord: 2032."}
+      ]},
+    {type:"practice", title:"Zelf oefenen — grenswaarde",
+      items:[
+        {question:"Bij N = 3/(1 + 0,16·0,92^t): wat is N als t = 0? (3 decimalen)", unit:"", answer:2.586, tol:0.01,
+          hints:["0,92^0 = 1.","3 / (1 + 0,16) = 3/1,16."], solution:"3 / (1 + 0,16·1) = 3/1,16 ≈ <b>2,586</b>."},
+        {question:"Wat is de grenswaarde van N = 5/(1 + 2·0,9^t)?", unit:"", answer:5, tol:0.01,
+          hints:["Voor grote t gaat 0,9^t naar 0.","Noemer → 1, dus N → 5/1."], solution:"Voor grote t → noemer 1, dus grenswaarde = <b>5</b>."},
+        {question:"Los op: 0,92^t = 0,5. Geef t in één decimaal.", unit:"", answer:8.3, tol:0.2,
+          hints:["t = log(0,5)/log(0,92).","≈ −0,301 / −0,0362."], solution:"t = log(0,5)/log(0,92) ≈ <b>8,3</b>."}
+      ]},
+    {type:"quiz", title:"Mini-quiz — grenswaarde",
+      items:[
+        {question:"Kan N = b·g^t (met g > 1) een vaste bovengrens hebben?", options:["Ja, altijd","Nee, het groeit onbeperkt","Alleen als b klein is","Alleen als t klein is"], correct:1, explanation:"Bij g > 1 groeit N zonder plafond — geen grenswaarde."},
+        {question:"Bij N = G/(1 + a·g^t) met 0 < g < 1 is de grenswaarde …", options:["a","g","G","0"], correct:2, explanation:"g^t → 0, noemer → 1, dus N → G."},
+        {question:"Waarom bereikt N de grens nooit precies?", options:["Omdat g^t negatief wordt","Omdat g^t nooit precies 0 wordt","Omdat G te groot is","Dat doet hij wel"], correct:1, explanation:"g^t nadert 0 maar wordt het nooit, dus N komt er nét niet."}
+      ]}
+  ]
+});
+
+/* ---------- MODULE 5 — Logaritmen & log-schaal ---------- */
+M.push({
+  id:"log", nr:5, icon:"🔁", title:"Logaritmen & log-schaal",
+  exam:"vraag 15",
+  lead:"De logaritme is de ‘omgekeerde’ van een macht: hij beantwoordt de vraag <b>‘tot welke macht?’</b>. Daarmee los je vergelijkingen als g<sup>t</sup> = c op — en lees je af op een logaritmische grafiek.",
+  sections:[
+    {type:"theory", hook:true, em:"🔍", title:"Wat doet een logaritme?",
+      html:"<p>2<sup>?</sup> = 8. Welke macht? Dat is precies wat log vraagt: <span class='fml'>log<sub>2</sub>(8) = 3</span>, want 2<sup>3</sup> = 8.</p>"+
+        "<p>Op de meeste rekenmachines staat ‘log’ voor de 10-log. Het handige: je kunt elke <b>g<sup>t</sup> = c</b> oplossen met:</p>"+
+        "<div class='fml block'>t = <span class='frac'><span class='num'>log(c)</span><span class='den'>log(g)</span></span></div>",
+      callouts:[{kind:"key",title:"🔑 Recept voor gᵗ = c",html:"1. Zorg dat de macht alleen staat (deel weg wat ervoor staat).<br>2. Pas toe: t = log(c) / log(g).<br>3. Tik in op je GR en rond af.<br><br>Voorbeeld: 0,92<sup>t</sup> = 0,5 → t = log(0,5)/log(0,92) ≈ 8,3."}]
+    },
+    {type:"theory", em:"📏", title:"De logaritmische schaal",
+      html:"<p>Op een gewone as staan gelijke afstanden voor gelijke <b>verschillen</b> (10, 20, 30…). Op een <b>logaritmische</b> as staan ze voor gelijke <b>factoren</b> (1, 10, 100, 1000 — elke stap × 10).</p>"+
+        "<p>Het mooie: <b>exponentiële</b> groei/afname wordt op een logaritmische as een <b>rechte lijn</b>. Daarom kun je er een vast percentage uit aflezen.</p>"},
+    {type:"graph", kind:"logscale", title:"Speel: gewone as ↔ logaritmische as",
+      intro:"Klik op de knop. Dezelfde exponentiële afname is een kromme op een gewone as, maar een rechte lijn op een logaritmische as."},
+    {type:"worked", title:"Voorgedaan — examenvraag 15 (palingstand)", pts:5,
+      intro:"Op de trendlijn (logaritmische schaal) lees je af: in 1960 is het indexcijfer 100, in 1992 is het 10. Welk vast afnamepercentage per jaar hoort daarbij?",
+      question:"Bereken het jaarlijkse afnamepercentage met de waarden van 1960 en 1992. Eén decimaal.",
+      steps:[
+        {text:"Lees op de lijn af: 1960 → index <b>100</b>, 1992 → index <b>10</b>. Daartussen zit 1992 − 1960 = <b>32 jaar</b>.", why:"De punten van de rechte trendlijn aflezen, niet de meetpunten."},
+        {text:"Groeifactor over 32 jaar = 10 / 100 = <b>0,1</b>.", why:"Eindwaarde gedeeld door beginwaarde."},
+        {text:"Per jaar dezelfde factor g: g<sup>32</sup> = 0,1 → g = 0,1<sup>1/32</sup> = <b>0,9305…</b>", why:"De 32e-machtswortel: 0,1^(1/32)."},
+        {text:"Afname = (1 − 0,9305) × 100% ≈ <b>6,9%</b> per jaar.", why:"Officieel antwoord: 6,9%."}
+      ]},
+    {type:"practice", title:"Zelf oefenen — logaritmen",
+      items:[
+        {question:"Los op: 2^t = 32.", unit:"", answer:5, tol:0.05,
+          hints:["2^5 = 32.","Of: t = log(32)/log(2)."], solution:"2<sup>5</sup> = 32, dus t = <b>5</b>."},
+        {question:"Los op: 0,9^t = 0,5. Geef t in één decimaal.", unit:"", answer:6.6, tol:0.2,
+          hints:["t = log(0,5)/log(0,9).","≈ −0,301 / −0,0458."], solution:"t = log(0,5)/log(0,9) ≈ <b>6,6</b>."},
+        {question:"Op een log-schaal: 1960 = 100, 1990 = 10. Groeifactor over die 30 jaar?", unit:"", answer:0.1, tol:0.005,
+          hints:["Eind/begin = 10/100.","= 0,1."], solution:"10/100 = <b>0,1</b>."}
+      ]},
+    {type:"quiz", title:"Mini-quiz — logaritmen",
+      items:[
+        {question:"log(1000) (de 10-log) is …", options:["10","100","3","2"], correct:2, explanation:"10^3 = 1000, dus log(1000) = 3."},
+        {question:"Om g^t = c op te lossen gebruik je …", options:["t = c/g","t = log(c)/log(g)","t = g/c","t = log(g)/log(c)"], correct:1, explanation:"De logaritme maakt de exponent vrij."},
+        {question:"Exponentiële afname wordt op een logaritmische as …", options:["een steile kromme","een rechte lijn","een horizontale lijn","een parabool"], correct:1, explanation:"Daarom kun je er een vast percentage uit aflezen."}
+      ]}
+  ]
+});
+
+/* ---------- MODULE 6 — Machtsverbanden & formules combineren ---------- */
+M.push({
+  id:"machten", nr:6, icon:"🧮", title:"Machten & formules combineren",
+  exam:"vraag 16, 17, 18 en 19",
+  lead:"Een <b>machtsverband</b> heeft de vorm <span class='fml'>y = a · x<sup>p</sup></span> (het getal staat in de <i>exponent</i>, niet als grondtal zoals bij exponentieel). Je leert ook formules <b>in elkaar schuiven</b> en wat een procentuele verandering doet bij een macht.",
+  sections:[
+    {type:"theory", hook:true, em:"🐟", title:"Machtsverband vs. exponentieel",
+      html:"<p>Let op het verschil:</p>"+
+        "<ul class='clean'><li><b>Machtsverband:</b> y = a · x<sup>p</sup> — de variabele is het <b>grondtal</b>, de macht is een vast getal. (bijv. gewicht ↔ lengte)</li>"+
+        "<li><b>Exponentieel:</b> y = b · g<sup>x</sup> — de variabele is de <b>exponent</b>. (bijv. groei per jaar)</li></ul>"+
+        "<p>Bij palingen: G = 0,0008 · L<sup>3,2049</sup> is een machtsverband (gewicht hangt af van lengte tot een macht).</p>",
+      callouts:[{kind:"key",title:"🔑 Rekenregels voor machten",html:"• Delen: <b>x<sup>a</sup> / x<sup>b</sup> = x<sup>a−b</sup></b> (exponenten aftrekken)<br>• Macht × factor: als x → factor·x, dan x<sup>p</sup> → factor<sup>p</sup> · x<sup>p</sup><br>Voorbeeld: x × 2 ⇒ x<sup>3</sup> × 2<sup>3</sup> = × 8."}]
+    },
+    {type:"graph", kind:"power", title:"Speel: de exponent p",
+      intro:"Schuif aan p en zie de vorm veranderen. De uitleg onderaan rekent live uit wat er met G gebeurt als L met 50% toeneemt.", cfg:{p:3,a:0.001}},
+    {type:"worked", title:"Voorgedaan — examenvraag 18 (formules combineren)", pts:3,
+      intro:"Conditie C = 100G/L³ (formule 3) en gewicht G = 0,0008·L^3,2049 (formule 2). Door ze te combineren krijg je C = 0,08·L^(getal). Bereken dat getal in 4 decimalen.",
+      question:"Bereken het getal in C = 0,08 · L^(…).",
+      steps:[
+        {text:"Vul G = 0,0008·L<sup>3,2049</sup> in formule 3: C = 100 · (0,0008·L<sup>3,2049</sup>) / L³.", why:"Invullen (substitueren) van de ene formule in de andere."},
+        {text:"100 × 0,0008 = 0,08, dus C = 0,08 · L<sup>3,2049</sup> / L³.", why:"De getallen vooraan vast samennemen."},
+        {text:"Machten delen = exponenten aftrekken: L<sup>3,2049</sup> / L³ = L<sup>3,2049 − 3</sup> = L<sup>0,2049</sup>.", why:"Rekenregel x^a / x^b = x^(a−b)."},
+        {text:"Dus C = 0,08 · L<sup>0,2049</sup>. Het getal is <b>0,2049</b>.", why:"Officieel antwoord: 0,2049."}
+      ]},
+    {type:"worked", title:"Voorgedaan — examenvraag 17 (procent bij een macht)", pts:4,
+      intro:"Conditie C = 100G/L³. Stel L neemt met 50% toe. Met welk percentage moet G toenemen om C gelijk te houden?",
+      question:"Bereken de toename van G in procenten.",
+      steps:[
+        {text:"L neemt 50% toe → L wordt × <b>1,5</b>.", why:"+50% = factor 1,5."},
+        {text:"In C zit L³. Als L × 1,5, dan L³ × 1,5³ = × <b>3,375</b>.", why:"Een factor in de macht: 1,5 tot de derde."},
+        {text:"C = 100G / L³ moet gelijk blijven. De noemer werd 3,375× zo groot, dus de teller (100G) moet óók 3,375× zo groot → G × <b>3,375</b>.", why:"Teller en noemer even hard mee, dan blijft de breuk gelijk."},
+        {text:"× 3,375 betekent +237,5%. <b>G moet met 237,5% toenemen.</b>", why:"Officieel antwoord: 237,5%."}
+      ]},
+    {type:"practice", title:"Zelf oefenen — machten & combineren",
+      items:[
+        {question:"Examenvraag 16: los op 148 = 0,0008·L^3,2049. Geef L in één decimaal.", unit:"cm", answer:44.0, tol:0.4,
+          hints:["Deel eerst: L^3,2049 = 148/0,0008 = 185000.","L = 185000^(1/3,2049)."], solution:"L<sup>3,2049</sup> = 185000 → L = 185000<sup>1/3,2049</sup> ≈ <b>44,0</b> cm."},
+        {question:"L = 7,3 + 3t. Bij L = 44, wat is t? Eén decimaal.", unit:"jaar", answer:12.2, tol:0.2,
+          hints:["44 = 7,3 + 3t.","36,7 / 3 = 12,23."], solution:"44 − 7,3 = 36,7 → t = 36,7/3 ≈ <b>12,2</b> jaar (≈ 147 maanden)."},
+        {question:"Examenvraag 19: los op 0,08·L^0,2 = 0,191. Geef L in één decimaal.", unit:"cm", answer:77.5, tol:1.2,
+          hints:["L^0,2 = 0,191/0,08 = 2,3875.","L = 2,3875^(1/0,2) = 2,3875^5."], solution:"L<sup>0,2</sup> = 2,3875 → L = 2,3875<sup>5</sup> ≈ <b>77,5</b> cm."},
+        {question:"Als x met factor 2 toeneemt, met welke factor neemt x³ toe?", unit:"", answer:8, tol:0.05,
+          hints:["2³.","2 × 2 × 2."], solution:"2<sup>3</sup> = <b>8</b>."}
+      ]},
+    {type:"quiz", title:"Mini-quiz — machten",
+      items:[
+        {question:"L^5 / L^3 = …", options:["L^2","L^8","L^15","L^1,67"], correct:0, explanation:"Bij delen trek je de exponenten af: 5 − 3 = 2."},
+        {question:"Als L met factor 2 toeneemt, wordt L³ …", options:["× 2","× 6","× 8","× 3"], correct:2, explanation:"2³ = 8."},
+        {question:"Een machtsverband heeft de vorm …", options:["y = a·g^x","y = a·x^p","y = a·x + b","y = a/x"], correct:1, explanation:"Variabele als grondtal, vast getal als exponent."}
+      ]}
+  ]
+});
+
+/* ---------- MODULE 7 — Normale verdeling ---------- */
+M.push({
+  id:"normaal", nr:7, icon:"🔔", title:"Normale verdeling",
+  exam:"vraag 12, 13 en 14",
+  lead:"Veel metingen (lengtes, cijfers) liggen rond een gemiddelde in een symmetrische <b>klokvorm</b>: de normale verdeling. Met het <b>gemiddelde</b> en de <b>standaardafwijking</b> + een paar vuistregels reken je percentages uit.",
+  sections:[
+    {type:"theory", hook:true, em:"🔔", title:"De klok: gemiddelde en spreiding",
+      html:"<p>Het <b>gemiddelde μ</b> (mu) ligt in het midden — daar is de top. De <b>standaardafwijking σ</b> (sigma) zegt hoe <b>breed</b> de klok is: kleine σ = smal en spits, grote σ = breed en plat.</p>"+
+        "<p>De verdeling is <b>symmetrisch</b>: links en rechts van het gemiddelde is het spiegelbeeld.</p>",
+      callouts:[{kind:"key",title:"🔑 De 68–95–99,7 vuistregels",html:"• Tussen μ−σ en μ+σ ligt ≈ <b>68%</b><br>• Tussen μ−2σ en μ+2σ ligt ≈ <b>95%</b><br>• Tussen μ−3σ en μ+3σ ligt ≈ <b>99,7%</b><br><br>Handige stukjes: μ tot μ+σ = <b>34%</b>, μ+σ tot μ+2σ = <b>13,5%</b>, voorbij μ+2σ = <b>2,5%</b>."}]
+    },
+    {type:"graph", kind:"normal", title:"Speel: gemiddelde, spreiding en gebied",
+      intro:"Schuif μ en σ en kies een onder- en bovengrens. Het gearceerde gebied toont welk percentage van de groep daartussen valt.", cfg:{mu:6.2,sd:0.5,lo:5.7,hi:7.2}},
+    {type:"worked", title:"Voorgedaan — examenvraag 14 (percentage berekenen)", pts:3,
+      intro:"De gemiddelde SE-cijfers zijn normaal verdeeld met gemiddelde 6,2 en standaardafwijking 0,5. Welk percentage haalt een cijfer tussen 5,7 en 7,2?",
+      question:"Bereken het percentage tussen 5,7 en 7,2.",
+      steps:[
+        {text:"Druk de grenzen uit in σ-stappen: 5,7 = 6,2 − 0,5 = <b>μ − σ</b>. En 7,2 = 6,2 + 2·0,5 = <b>μ + 2σ</b>.", why:"Zo kun je de vuistregels gebruiken."},
+        {text:"Gebruik de stukjes: van μ−σ tot μ = 34%, van μ tot μ+σ = 34%, van μ+σ tot μ+2σ = 13,5%.", why:"De vaste percentages bij de normale verdeling."},
+        {text:"Tel op: 34% + 34% + 13,5% = <b>81,5%</b>.", why:"Officieel antwoord: 81,5%."}
+      ]},
+    {type:"theory", em:"🧠", title:"Vraag 12 & 13 — redeneren met de grafiek",
+      html:"<p><b>Vraag 12 (waarom geen normale verdeling):</b> de grafiek van 2020 is <b>niet symmetrisch</b> (scheef). Een normale verdeling is altijd symmetrisch, dus dit kan geen normale verdeling zijn.</p>"+
+        "<p><b>Vraag 13 (gemiddelde & spreiding vergelijken):</b> in 2020 schoven de cijfers iets naar boven (hogere cijfers komen vaker voor) → <b>gemiddelde hoger</b>. De verdeling van 2020 is <b>smaller</b> → <b>standaardafwijking kleiner</b>. Samen is dat <b>mogelijkheid II</b>.</p>"},
+    {type:"practice", title:"Zelf oefenen — normale verdeling",
+      items:[
+        {question:"μ = 6,2 en σ = 0,5. Welk cijfer is μ + σ?", unit:"", answer:6.7, tol:0.05,
+          hints:["μ + σ = 6,2 + 0,5."], solution:"6,2 + 0,5 = <b>6,7</b>."},
+        {question:"Hoeveel procent ligt (vuistregel) tussen μ−σ en μ+σ?", unit:"%", answer:68, tol:1,
+          hints:["De 68-vuistregel.","±1σ ≈ 68%."], solution:"≈ <b>68%</b>."},
+        {question:"μ = 50, σ = 10. Hoeveel procent ligt onder 40? (vuistregel)", unit:"%", answer:16, tol:1,
+          hints:["40 = μ − σ.","Onder μ−σ ligt (100−68)/2 = 16%."], solution:"40 = μ−σ. Onder μ−σ ligt ≈ <b>16%</b>."}
+      ]},
+    {type:"quiz", title:"Mini-quiz — normale verdeling",
+      items:[
+        {question:"Een normale verdeling is altijd …", options:["scheef naar rechts","symmetrisch (klokvorm)","een rechte lijn","stijgend"], correct:1, explanation:"Symmetrisch rond het gemiddelde."},
+        {question:"Tussen μ−2σ en μ+2σ ligt ongeveer …", options:["50%","68%","95%","99,7%"], correct:2, explanation:"De 95-vuistregel."},
+        {question:"Een grotere standaardafwijking betekent …", options:["smallere klok","bredere, meer gespreide klok","hoger gemiddelde","lager gemiddelde"], correct:1, explanation:"σ bepaalt de breedte/spreiding."}
+      ]}
+  ]
+});
+
+/* ---------- MODULE 8 — Verschil tussen groepen & betrouwbaarheid ---------- */
+M.push({
+  id:"verschil", nr:8, icon:"📐", title:"Verschil tussen groepen",
+  exam:"vraag 10 en 11",
+  lead:"Is een verschil tussen twee groepen <b>groot, middelmatig of gering</b>? Daar zijn vaste maten voor op het formuleblad. We gebruiken vooral <b>phi (φ)</b> uit een 2×2-kruistabel. Ook: wanneer is een betrouwbaarheidsinterval zinvol?",
+  sections:[
+    {type:"theory", hook:true, em:"📋", title:"phi uit een 2×2-kruistabel",
+      html:"<p>Bij twee groepen met elk een ja/nee-uitkomst (bijv. geslaagd / niet geslaagd) maak je een 2×2-tabel met aantallen a, b, c, d:</p>"+
+        "<div class='fml block'>φ = <span class='frac'><span class='num'>a·d − b·c</span><span class='den'>√((a+b)(a+c)(b+d)(c+d))</span></span></div>"+
+        "<p>φ ligt altijd tussen −1 en 1. Voor het oordeel kijk je naar de <b>grootte</b> |φ|:</p>",
+      callouts:[{kind:"key",title:"🔑 Beoordeling (formuleblad)",html:"• |φ| ≥ 0,4 → verschil is <b>groot</b><br>• 0,2 ≤ |φ| &lt; 0,4 → <b>middelmatig</b><br>• |φ| &lt; 0,2 → <b>gering</b>"}]
+    },
+    {type:"theory", em:"🎯", title:"Wanneer een betrouwbaarheidsinterval? (vraag 10)",
+      html:"<p>Een <b>betrouwbaarheidsinterval</b> gebruik je als je vanuit een <b>steekproef</b> iets wilt zeggen over een grotere populatie — er zit dan onzekerheid op je schatting.</p>"+
+        "<p>Bij de slaagpercentages gaat het om <b>alle</b> kandidaten (de hele populatie), niet om een steekproef. De percentages zijn dan <b>exact</b>. Daarom is een betrouwbaarheidsinterval hier <b>niet zinvol</b>.</p>"},
+    {type:"graph", kind:"groups", title:"Speel: reken phi uit",
+      intro:"Vul de vier aantallen van de 2×2-tabel in. De tool rekent φ live uit en geeft meteen het oordeel (groot/middelmatig/gering). De startwaarden zijn die van examenvraag 11.", cfg:{a:10184,b:958,c:5045,d:681}},
+    {type:"worked", title:"Voorgedaan — examenvraag 11 (NT vs CM)", pts:4,
+      intro:"In 2019: profiel NT had 11142 kandidaten, slaagpercentage 91,4%. Profiel CM had 5726 kandidaten, slaagpercentage 88,1%. Is het verschil groot, middelmatig of gering?",
+      question:"Onderzoek met het formuleblad of dit verschil groot, middelmatig of gering is.",
+      steps:[
+        {text:"Bereken de aantallen geslaagden: NT 91,4% van 11142 ≈ <b>10184</b> (en 958 niet geslaagd). CM 88,1% van 5726 ≈ <b>5045</b> (en 681 niet geslaagd).", why:"Slaagpercentage × aantal kandidaten = aantal geslaagden."},
+        {text:"Zet in een 2×2-kruistabel: a = 10184, b = 958 (rij NT); c = 5045, d = 681 (rij CM).", why:"a,b = geslaagd/niet van groep 1; c,d = van groep 2."},
+        {text:"Vul de formule in: φ = (10184·681 − 958·5045) / √((a+b)(a+c)(b+d)(c+d)) ≈ <b>0,05</b>.", why:"Reken met absolute aantallen, niet met percentages. (De rekentool hierboven geeft hetzelfde.)"},
+        {text:"|φ| ≈ 0,05 ligt tussen −0,2 en 0,2 → het verschil is <b>gering</b>.", why:"Officieel antwoord: gering."}
+      ]},
+    {type:"practice", title:"Zelf oefenen — verschil & betrouwbaarheid",
+      items:[
+        {question:"Bereken het aantal geslaagden: 88,1% van 5726. Geef een heel getal.", unit:"", answer:5045, tol:3,
+          hints:["0,881 × 5726.","≈ 5044,6."], solution:"0,881 × 5726 ≈ <b>5045</b>."},
+        {question:"Kruistabel a=40, b=10, c=20, d=30. Bereken φ in twee decimalen.", unit:"", answer:0.41, tol:0.02,
+          hints:["Teller: 40·30 − 10·20 = 1000.","Noemer: √(50·60·40·50) = √6000000 ≈ 2449,5."], solution:"(1200 − 200)/√(50·60·40·50) = 1000/2449,5 ≈ <b>0,41</b> (middelmatig→groot)."},
+        {question:"95%-interval bij p = 0,5 en n = 100: marge = 2·√(p(1−p)/n). Bereken de marge.", unit:"", answer:0.1, tol:0.01,
+          hints:["p(1−p) = 0,25.","2·√(0,25/100) = 2·0,05."], solution:"2·√(0,25/100) = 2·0,05 = <b>0,1</b>."}
+      ]},
+    {type:"quiz", title:"Mini-quiz — verschil tussen groepen",
+      items:[
+        {question:"Een betrouwbaarheidsinterval is zinvol bij …", options:["de hele populatie","een steekproef","exacte tellingen","een gemiddelde van 0"], correct:1, explanation:"Het kwantificeert onzekerheid van een schatting uit een steekproef."},
+        {question:"|φ| = 0,5 betekent: het verschil is …", options:["gering","middelmatig","groot","niet te bepalen"], correct:2, explanation:"|φ| ≥ 0,4 → groot."},
+        {question:"phi ligt altijd tussen …", options:["0 en 1","−1 en 1","0 en 100","−100 en 100"], correct:1, explanation:"φ is een getal tussen −1 en 1."}
+      ]}
+  ]
+});
+
+/* ---------- MODULE 9 — Modelleren & ongelijkheden ---------- */
+M.push({
+  id:"modelleren", nr:9, icon:"🦖", title:"Modelleren & grenzen zoeken",
+  exam:"vraag 20",
+  lead:"Soms krijg je een rij <b>aannames</b> en moet je die stap voor stap doorrekenen tot een formule — en dan een <b>grens</b> zoeken (een ongelijkheid oplossen). De T-rex-vraag is hier het grote voorbeeld.",
+  sections:[
+    {type:"theory", hook:true, em:"🧩", title:"Aannames omzetten in een berekening",
+      html:"<p>De kunst is: lees elke aanname en zet hem om in een rekenstap. Schrijf op wat je weet, reken naar wat je zoekt.</p>"+
+        "<p>De T-rex-aannames:</p>"+
+        "<ul class='clean'><li>Leefgebied: 2 miljoen km².</li>"+
+        "<li>10 T-rexen per 1000 km².</li>"+
+        "<li>Ze leefden in totaal 2,5 miljoen jaar.</li>"+
+        "<li>Een T-rex werd gemiddeld 19 jaar oud.</li></ul>",
+      callouts:[{kind:"key",title:"🔑 Hoe ouder, hoe minder",html:"Als T-rexen gemiddeld <b>ouder</b> werden, leefden er minder ‘generaties’ in dezelfde 2,5 miljoen jaar — dus een <b>lagere</b> schatting van het totaal. Daar draait vraag 20 om."}]
+    },
+    {type:"graph", kind:"trex", title:"Speel: leeftijd vs. totaal aantal",
+      intro:"Schuif de gemiddelde leeftijd. Zie hoe het totale aantal T-rexen daalt, en wanneer het onder de grens van 2 miljard zakt.", cfg:{L:19}},
+    {type:"worked", title:"Voorgedaan — examenvraag 20 (T-rexen)", pts:7,
+      intro:"Hoeveel hele jaren ouder dan 19 konden de T-rexen gemiddeld maximaal zijn, zodat er nog steeds minstens 2 miljard geleefd moeten hebben?",
+      question:"Onderzoek de maximale leeftijd boven 19 jaar zodat er ≥ 2 miljard T-rexen waren.",
+      steps:[
+        {text:"2 miljoen km² = 2000 × 1000 km². Per 1000 km² leven 10 T-rexen → op elk moment 2000 × 10 = <b>20000</b> T-rexen.", why:"Het leefgebied opdelen in stukken van 1000 km²."},
+        {text:"In 2,5 miljoen jaar passen, bij een gemiddelde leeftijd L, in totaal 2,5·10⁶ / L ‘generaties’.", why:"Totale tijd gedeeld door de levensduur per T-rex."},
+        {text:"Totaal aantal T-rexen = (2,5·10⁶ / L) × 20000 = <b>5·10¹⁰ / L</b>.", why:"Generaties × aantal per moment."},
+        {text:"Eis: minstens 2 miljard → 5·10¹⁰ / L ≥ 2·10⁹ → L ≤ 5·10¹⁰ / 2·10⁹ = <b>25</b>.", why:"Ongelijkheid oplossen naar L."},
+        {text:"Controle: bij L = 25 → precies 2 miljard ✓; bij L = 26 → 1,92 miljard ✗. Dus max gemiddelde leeftijd = <b>25 jaar</b>.", why:"Hele jaren controleren rond de grens."},
+        {text:"25 − 19 = <b>6 jaar</b> ouder.", why:"Officieel antwoord: 6 jaar."}
+      ]},
+    {type:"practice", title:"Zelf oefenen — modelleren",
+      items:[
+        {question:"Op elk moment 20000 T-rexen, totale tijd 2,5 mln jaar, leeftijd 19 jaar. Totaal aantal in miljard? (1 decimaal)", unit:"miljard", answer:2.6, tol:0.1,
+          hints:["5·10¹⁰ / 19.","≈ 2,63·10⁹."], solution:"5·10¹⁰ / 19 ≈ 2,63·10⁹ = <b>2,6 miljard</b>."},
+        {question:"Los op: 5·10¹⁰ / L = 2·10⁹. Bereken L.", unit:"jaar", answer:25, tol:0.5,
+          hints:["L = 5·10¹⁰ / 2·10⁹.","= 25."], solution:"L = 5·10¹⁰ / 2·10⁹ = <b>25</b>."},
+        {question:"Hoeveel jaar ouder dan 19 is een leeftijd van 25 jaar?", unit:"jaar", answer:6, tol:0.1,
+          hints:["25 − 19."], solution:"25 − 19 = <b>6</b> jaar."}
+      ]},
+    {type:"quiz", title:"Mini-quiz — modelleren",
+      items:[
+        {question:"2 miljoen km² is hoeveel keer 1000 km²?", options:["200","2000","20000","2 miljoen"], correct:1, explanation:"2.000.000 / 1.000 = 2000."},
+        {question:"Als de gemiddelde leeftijd hoger wordt, wordt het geschatte aantal T-rexen …", options:["hoger","lager","gelijk","eerst hoger, dan lager"], correct:1, explanation:"Minder generaties in dezelfde tijd → lagere schatting."},
+        {question:"5·10¹⁰ / L ≥ 2·10⁹ geeft …", options:["L ≥ 25","L ≤ 25","L = 50","L ≥ 2"], correct:1, explanation:"Delen: L ≤ 5·10¹⁰/2·10⁹ = 25."}
+      ]}
+  ]
+});
+
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   WISKUNDE A OEFENTOOL  —  één offline bestand
+   Engine + interactieve widgets + voortgang. Inhoud staat in MODULES.
+   ===================================================================== */
+
+/* ---------- kleine helpers ---------- */
+const SVGNS="http://www.w3.org/2000/svg";
+function h(tag,props,kids){
+  const e=document.createElement(tag);
+  if(props) for(const k in props){
+    if(k==="html") e.innerHTML=props[k];
+    else if(k==="text") e.textContent=props[k];
+    else if(k.startsWith("on")&&typeof props[k]==="function") e.addEventListener(k.slice(2),props[k]);
+    else if(k==="class") e.className=props[k];
+    else e.setAttribute(k,props[k]);
+  }
+  if(kids) (Array.isArray(kids)?kids:[kids]).forEach(c=>{ if(c!=null) e.append(c.nodeType?c:document.createTextNode(c)); });
+  return e;
+}
+function svg(name,attrs){const e=document.createElementNS(SVGNS,name);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+function fmt(x,dec){ // nette NL-notatie met komma
+  if(!isFinite(x)) return "–";
+  const s=(typeof dec==="number")?x.toFixed(dec):(""+Math.round(x*1e6)/1e6);
+  return s.replace(".",",");
+}
+function parseNum(str){
+  if(str==null) return NaN;
+  let s=(""+str).trim().replace(/\s/g,"").replace("%","");
+  s=s.replace(",",".");
+  // toelaten: "1.03^(1/15)" niet nodig; gewoon getal
+  const v=parseFloat(s);
+  return v;
+}
+
+/* ---------- progress (localStorage met fallback) ---------- */
+const PKEY="wiskundeA_progress_v1";
+let store={};
+try{ store=JSON.parse(localStorage.getItem(PKEY)||"{}"); }catch(e){ store={}; }
+function saveStore(){ try{ localStorage.setItem(PKEY,JSON.stringify(store)); }catch(e){} }
+function markDone(id){ store[id]=store[id]||{}; store[id].done=true; saveStore(); renderNav(); updateProg(); }
+function setQuiz(id,score,total){ store[id]=store[id]||{}; store[id].quiz={score,total}; saveStore(); }
+
+/* =====================================================================
+   SECTION RENDERERS
+   ===================================================================== */
+function renderTheory(s){
+  const c=h("div",{class:"card"+(s.hook?" hook":"")});
+  if(s.title) c.append(h("h3",{},[s.em?h("span",{class:"em"},s.em):null,s.title]));
+  if(s.html) c.append(h("div",{html:s.html}));
+  if(s.callouts) s.callouts.forEach(co=> c.append(h("div",{class:"callout "+(co.kind||"key")},[h("b",{},co.title||""),h("span",{html:co.html})])));
+  return c;
+}
+
+/* ---------- WORKED EXAMPLE (stap-voor-stap) ---------- */
+function renderWorked(s){
+  const c=h("div",{class:"card worked"});
+  c.append(h("h3",{},[h("span",{class:"em"},"📝"),s.title||"Voorbeeld — voorgedaan"]));
+  if(s.intro) c.append(h("p",{html:s.intro}));
+  const q=h("div",{class:"q"});
+  if(s.pts) q.append(h("span",{class:"pts"},s.pts+" pnt"));
+  q.append(h("span",{html:s.question}));
+  c.append(q);
+  const stepsBox=h("div",{class:"steps"});
+  c.append(stepsBox);
+  let shown=0;
+  const next=h("button",{class:"btn"},"Volgende stap →");
+  const reset=h("button",{class:"btn ghost"},"Opnieuw");
+  const allBtn=h("button",{class:"btn ghost"},"Toon alles");
+  const row=h("div",{class:"btnrow"},[next,allBtn,reset]);
+  c.append(row);
+  function drawStep(i){
+    const st=s.steps[i];
+    const last=i===s.steps.length-1;
+    const d=h("div",{class:"step"+(last?" final":"")});
+    d.append(h("div",{class:"n"}, last?"✅ Antwoord":("Stap "+(i+1))));
+    d.append(h("div",{html:st.text}));
+    if(st.why) d.append(h("div",{class:"why",html:"💡 "+st.why}));
+    stepsBox.append(d);
+  }
+  function update(){
+    next.textContent= shown>=s.steps.length ? "Klaar" : (shown===0?"Start uitwerking →":"Volgende stap →");
+    next.disabled= shown>=s.steps.length;
+    if(shown>=s.steps.length){ markDone(s._mod); }
+  }
+  next.onclick=()=>{ if(shown<s.steps.length){ drawStep(shown); shown++; update(); } };
+  allBtn.onclick=()=>{ while(shown<s.steps.length){ drawStep(shown); shown++; } update(); };
+  reset.onclick=()=>{ stepsBox.innerHTML=""; shown=0; update(); };
+  update();
+  return c;
+}
+
+/* ---------- PRACTICE (input + controle + hints) ---------- */
+function renderPractice(s){
+  const c=h("div",{class:"card prac"});
+  c.append(h("h3",{},[h("span",{class:"em"},"✏️"),s.title||"Zelf oefenen"]));
+  if(s.intro) c.append(h("p",{html:s.intro}));
+  (s.items||[]).forEach((it,idx)=>{
+    const wrap=h("div",{style:idx>0?"margin-top:22px;border-top:1px solid var(--line);padding-top:18px":""});
+    const q=h("div",{class:"q"});
+    if(it.pts) q.append(h("span",{class:"pts"},it.pts+" pnt"));
+    q.append(h("span",{html:(s.items.length>1?("<b>"+(idx+1)+".</b> "):"")+it.question}));
+    wrap.append(q);
+    const input=h("input",{type:"text",placeholder:"antwoord",inputmode:"decimal"});
+    const check=h("button",{class:"btn"},"Controleer");
+    const hintBtn=h("button",{class:"btn ghost"},"💡 Hint");
+    const solBtn=h("button",{class:"btn ghost"},"Toon uitwerking");
+    const arow=h("div",{class:"answer-row"},[input, it.unit?h("span",{class:"unit"},it.unit):null, check, hintBtn, solBtn]);
+    wrap.append(arow);
+    const fb=h("div",{class:"feedback"});
+    const hb=h("div",{class:"hintbox"});
+    const sol=h("div",{class:"sol callout key"});
+    sol.append(h("b",{},"Uitwerking"));
+    sol.append(h("div",{html:it.solution||""}));
+    wrap.append(fb); wrap.append(hb); wrap.append(sol);
+    let hintIx=0;
+    function judge(){
+      const v=parseNum(input.value);
+      if(isNaN(v)){ fb.className="feedback show no"; fb.innerHTML="Vul eerst een getal in (komma of punt mag)."; return; }
+      const target=it.answer, tol=it.tol!=null?it.tol:Math.max(Math.abs(target)*0.01,0.05);
+      if(Math.abs(v-target)<=tol){
+        fb.className="feedback show ok";
+        fb.innerHTML="✅ Goed! "+(it.praise||"Precies goed.");
+        markDone(s._mod);
+      }else{
+        fb.className="feedback show no";
+        const dir = v<target ? "Je antwoord is te laag." : "Je antwoord is te hoog.";
+        fb.innerHTML="❌ Nog niet. "+dir+" Probeer een hint of bekijk de uitwerking.";
+      }
+    }
+    check.onclick=judge;
+    input.addEventListener("keydown",e=>{ if(e.key==="Enter") judge(); });
+    hintBtn.onclick=()=>{
+      const hints=it.hints||[];
+      if(!hints.length){ hb.className="hintbox show"; hb.innerHTML="Geen extra hint — bekijk de uitwerking."; return; }
+      hb.className="hintbox show";
+      hb.innerHTML="<b>Hint "+(hintIx+1)+":</b> "+hints[Math.min(hintIx,hints.length-1)];
+      if(hintIx<hints.length-1) hintIx++;
+    };
+    solBtn.onclick=()=>{ sol.classList.toggle("show"); };
+    c.append(wrap);
+  });
+  return c;
+}
+
+/* ---------- QUIZ ---------- */
+function renderQuiz(s){
+  const c=h("div",{class:"card quiz"});
+  c.append(h("h3",{},[h("span",{class:"em"},"🎯"),s.title||"Mini-quiz"]));
+  if(s.intro) c.append(h("p",{html:s.intro}));
+  let answered=0, score=0;
+  const scoreEl=h("div",{class:"quiz-score"});
+  (s.items||[]).forEach((it,idx)=>{
+    const block=h("div",{style:idx>0?"margin-top:20px":""});
+    block.append(h("div",{class:"q",html:(idx+1)+". "+it.question}));
+    const opts=h("div",{class:"opts"});
+    let locked=false;
+    const exp=h("div",{class:"quiz-exp",html:"💡 "+(it.explanation||"")});
+    it.options.forEach((opt,oi)=>{
+      const o=h("div",{class:"opt"},opt);
+      o.onclick=()=>{
+        if(locked) return; locked=true;
+        answered++;
+        opts.querySelectorAll(".opt").forEach(x=>x.classList.add("locked"));
+        if(oi===it.correct){ o.classList.add("correct"); score++; }
+        else{ o.classList.add("wrong"); opts.children[it.correct].classList.add("correct"); }
+        exp.classList.add("show");
+        updateScore();
+      };
+      opts.append(o);
+    });
+    block.append(opts); block.append(exp);
+    c.append(block);
+  });
+  function updateScore(){
+    scoreEl.textContent="Score: "+score+" / "+s.items.length;
+    if(answered===s.items.length){
+      setQuiz(s._mod,score,s.items.length);
+      markDone(s._mod);
+      const pct=score/s.items.length;
+      const msg = pct===1?"🎉 Helemaal goed! Deze module zit erin.":
+                  pct>=0.6?"💪 Goed bezig! Loop de gemiste vraag nog even na.":
+                  "🔁 Nog even oefenen — bekijk de uitleg en voorbeelden opnieuw.";
+      c.append(h("div",{class:"celebrate",html:msg}));
+    }
+  }
+  c.append(scoreEl);
+  return c;
+}
+
+/* =====================================================================
+   INTERACTIVE GRAPH WIDGETS
+   ===================================================================== */
+function plotter(o){
+  const w=o.w||560,ht=o.h||340,padL=o.padL||48,padB=o.padB||38,padT=o.padT||16,padR=o.padR||16;
+  const s=svg("svg",{viewBox:"0 0 "+w+" "+ht,class:"plot"});
+  const iW=w-padL-padR, iH=ht-padT-padB;
+  const X=x=> padL + (x-o.xmin)/(o.xmax-o.xmin)*iW;
+  const Y=y=> padT + iH - (y-o.ymin)/(o.ymax-o.ymin)*iH;
+  // grid + axes
+  function axes(opt){
+    opt=opt||{};
+    const xt=opt.xticks||5, yt=opt.yticks||5;
+    for(let i=0;i<=xt;i++){ const x=o.xmin+(o.xmax-o.xmin)*i/xt;
+      s.append(svg("line",{x1:X(x),y1:padT,x2:X(x),y2:padT+iH,stroke:"#eef0f7",'stroke-width':1}));
+      const xl=svg("text",{x:X(x),y:padT+iH+15,'text-anchor':"middle",'font-size':11,fill:"#8089a8"});
+      xl.textContent= opt.xfmt?opt.xfmt(x):fmt(x, opt.xdec!=null?opt.xdec:0); s.append(xl);
+    }
+    for(let i=0;i<=yt;i++){ const y=o.ymin+(o.ymax-o.ymin)*i/yt;
+      s.append(svg("line",{x1:padL,y1:Y(y),x2:padL+iW,y2:Y(y),stroke:"#eef0f7",'stroke-width':1}));
+      const t=svg("text",{x:padL-6,y:Y(y)+4,'text-anchor':"end",'font-size':11,fill:"#8089a8"}); t.textContent=opt.yfmt?opt.yfmt(y):fmt(y,opt.ydec!=null?opt.ydec:0); s.append(t);
+    }
+    s.append(svg("line",{x1:padL,y1:padT,x2:padL,y2:padT+iH,stroke:"#c8cde0",'stroke-width':1.5}));
+    s.append(svg("line",{x1:padL,y1:padT+iH,x2:padL+iW,y2:padT+iH,stroke:"#c8cde0",'stroke-width':1.5}));
+    if(opt.xlabel){ const t=svg("text",{x:padL+iW,y:padT+iH+30,'text-anchor':"end",'font-size':12,fill:"#5b6486",'font-style':"italic"}); t.textContent=opt.xlabel; s.append(t);}
+    if(opt.ylabel){ const t=svg("text",{x:padL-30,y:padT+10,'font-size':12,fill:"#5b6486",'font-style':"italic"}); t.textContent=opt.ylabel; s.append(t);}
+  }
+  function curve(fn,attrs){
+    let d="",first=true;
+    const N=160;
+    for(let i=0;i<=N;i++){ const x=o.xmin+(o.xmax-o.xmin)*i/N; let y=fn(x);
+      if(!isFinite(y)) {first=true;continue;}
+      const py=Math.max(padT-30,Math.min(padT+iH+30,Y(y)));
+      d+= (first?"M":"L")+X(x).toFixed(1)+" "+py.toFixed(1)+" "; first=false; }
+    s.append(svg("path",Object.assign({d:d,fill:"none",stroke:"#5b6cff",'stroke-width':2.5},attrs||{})));
+  }
+  function seg(x1,y1,x2,y2,attrs){ s.append(svg("line",Object.assign({x1:X(x1),y1:Y(y1),x2:X(x2),y2:Y(y2),stroke:"#5b6cff",'stroke-width':2.5},attrs||{}))); }
+  function pt(x,y,attrs){ s.append(svg("circle",Object.assign({cx:X(x),cy:Y(y),r:5,fill:"#5b6cff"},attrs||{}))); }
+  function area(fn,a,b,attrs){
+    let d="M"+X(a)+" "+Y(o.ymin);const N=80;
+    for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;d+="L"+X(x).toFixed(1)+" "+Y(fn(x)).toFixed(1)+" ";}
+    d+="L"+X(b)+" "+Y(o.ymin)+" Z";
+    s.append(svg("path",Object.assign({d:d,fill:"rgba(91,108,255,.18)",stroke:"none"},attrs||{})));
+  }
+  function txt(x,y,str,attrs){ const t=svg("text",Object.assign({x:X(x),y:Y(y),'font-size':12,fill:"#1f2540"},attrs||{}));t.textContent=str;s.append(t);return t;}
+  function clear(){ while(s.firstChild) s.removeChild(s.firstChild); }
+  return {svg:s,X,Y,axes,curve,seg,pt,area,txt,clear,iW,iH,padL,padT};
+}
+function slider(cfg){
+  const wrap=h("div",{class:"ctrl"});
+  const val=h("span",{class:"val"});
+  wrap.append(h("label",{},[cfg.label, val]));
+  const inp=h("input",{type:"range",min:cfg.min,max:cfg.max,step:cfg.step,value:cfg.value});
+  wrap.append(inp);
+  function show(){ val.textContent=cfg.fmt?cfg.fmt(+inp.value):fmt(+inp.value,2); }
+  inp.addEventListener("input",()=>{ show(); cfg.on(+inp.value); });
+  show();
+  return {wrap,input:inp,get:()=>+inp.value};
+}
+
+/* dispatcher voor grafiek-widgets */
+function renderGraph(s){
+  const c=h("div",{class:"card widget"});
+  c.append(h("h3",{},[h("span",{class:"em"},"📊"),s.title||"Speel met de grafiek"]));
+  if(s.intro) c.append(h("p",{html:s.intro}));
+  const host=h("div",{class:"plotwrap"});
+  const controls=h("div",{class:"controls"});
+  const readout=h("div",{class:"readout"});
+  c.append(host); c.append(controls); c.append(readout);
+  const api=GRAPHS[s.kind];
+  if(api) api(host,controls,readout,s.cfg||{});
+  else host.append(h("p",{},"(grafiek niet gevonden)"));
+  return c;
+}
+
+const GRAPHS={
+  /* lineair: y = a t + b */
+  linear(host,controls,readout,cfg){
+    let a=cfg.a!=null?cfg.a:2, b=cfg.b!=null?cfg.b:3;
+    function draw(){
+      const P=plotter({xmin:0,xmax:10,ymin:cfg.ymin!=null?cfg.ymin:0,ymax:cfg.ymax!=null?cfg.ymax:30});
+      P.axes({xlabel:cfg.xlabel||"t",ylabel:cfg.ylabel||"y",xticks:5,yticks:6});
+      P.curve(x=>a*x+b,{});
+      P.pt(0,b,{fill:"#1aa06d"}); P.txt(0.3,b,"start = "+fmt(b,1),{fill:"#1aa06d",'font-weight':600});
+      // helling-driehoek
+      const x0=4; P.seg(x0,a*x0+b,x0+2,a*x0+b,{stroke:"#e0a106",'stroke-width':2,'stroke-dasharray':"4 3"});
+      P.seg(x0+2,a*x0+b,x0+2,a*(x0+2)+b,{stroke:"#e0a106",'stroke-width':2,'stroke-dasharray':"4 3"});
+      P.txt(x0+2.1,a*(x0+1)+b,(a>=0?"+":"")+fmt(a*2,1),{fill:"#c98b00",'font-weight':600});
+      host.innerHTML=""; host.append(P.svg);
+      readout.innerHTML="Formule: <b>y = "+fmt(a,1)+" · t + "+fmt(b,1)+"</b><br>"+
+        "Per stap van 1 verandert y met <b>"+fmt(a,1)+"</b>. Bij t = 6 is y = <b>"+fmt(a*6+b,1)+"</b>.";
+    }
+    controls.append(slider({label:"helling a (per stap)",min:-4,max:6,step:.1,value:a,fmt:v=>fmt(v,1),on:v=>{a=v;draw();}}).wrap);
+    controls.append(slider({label:"startwaarde b",min:0,max:20,step:.5,value:b,fmt:v=>fmt(v,1),on:v=>{b=v;draw();}}).wrap);
+    draw();
+  },
+
+  /* procenten: groeifactor en effect over jaren */
+  percent(host,controls,readout,cfg){
+    let p=cfg.p!=null?cfg.p:10, start=cfg.start!=null?cfg.start:100, jaren=8;
+    function draw(){
+      const g=1+p/100;
+      const ymax=Math.max(start*Math.pow(g,jaren),start)*1.1;
+      const P=plotter({xmin:0,xmax:jaren,ymin:0,ymax:ymax});
+      P.axes({xlabel:"jaren",ylabel:"waarde",xticks:jaren,yticks:5});
+      P.curve(x=>start*Math.pow(g,x),{});
+      for(let t=0;t<=jaren;t++){ P.pt(t,start*Math.pow(g,t),{r:3}); }
+      host.innerHTML=""; host.append(P.svg);
+      readout.innerHTML="Een verandering van <b>"+fmt(p,1)+"%</b> per jaar betekent groeifactor "+
+        "<b>g = 1 "+(p>=0?"+ ":"− ")+fmt(Math.abs(p)/100,3)+" = "+fmt(g,3)+"</b>.<br>"+
+        "Start "+fmt(start,0)+" → na "+jaren+" jaar: "+fmt(start,0)+" · "+fmt(g,3)+"<sup>"+jaren+"</sup> = <b>"+fmt(start*Math.pow(g,jaren),1)+"</b>.";
+    }
+    controls.append(slider({label:"verandering per jaar (%)",min:-15,max:25,step:.5,value:p,fmt:v=>fmt(v,1)+"%",on:v=>{p=v;draw();}}).wrap);
+    draw();
+  },
+
+  /* exponentieel: N = b g^t, met lineaire vergelijking */
+  exponential(host,controls,readout,cfg){
+    let b=cfg.b!=null?cfg.b:4, g=cfg.g!=null?cfg.g:1.15, cmp=false;
+    function draw(){
+      const xmax=12, ymax=Math.max(b*Math.pow(g,xmax),b*2,10)*1.05;
+      const P=plotter({xmin:0,xmax:xmax,ymin:0,ymax:ymax});
+      P.axes({xlabel:"t (jaren)",ylabel:"N",xticks:6,yticks:5});
+      if(cmp){ const slope=b*(g-1); P.curve(x=>b+slope*x,{stroke:"#e0a106",'stroke-dasharray':"6 4",'stroke-width':2}); }
+      P.curve(x=>b*Math.pow(g,x),{});
+      P.pt(0,b,{fill:"#1aa06d"});
+      host.innerHTML=""; host.append(P.svg);
+      const grow = g>1?"groei":(g<1?"afname":"geen verandering");
+      readout.innerHTML="Formule: <b>N = "+fmt(b,1)+" · "+fmt(g,2)+"<sup>t</sup></b> ("+grow+").<br>"+
+        "Groeifactor "+fmt(g,2)+" ⇒ "+(g>=1?"+":"")+fmt((g-1)*100,1)+"% per jaar. "+
+        (cmp?"De stippellijn is lineair ter vergelijking — exponentieel buigt steeds verder weg.":"");
+    }
+    controls.append(slider({label:"beginwaarde b",min:1,max:10,step:.5,value:b,fmt:v=>fmt(v,1),on:v=>{b=v;draw();}}).wrap);
+    controls.append(slider({label:"groeifactor g",min:.7,max:1.6,step:.01,value:g,fmt:v=>fmt(v,2),on:v=>{g=v;draw();}}).wrap);
+    const chip=h("button",{class:"chip"},"Lineair erbij");
+    chip.onclick=()=>{ cmp=!cmp; chip.classList.toggle("on",cmp); draw(); };
+    controls.append(h("div",{class:"toggle-row",style:"flex-basis:100%"},[chip]));
+    draw();
+  },
+
+  /* grenswaarde / logistisch: N = G / (1 + a g^t) */
+  limit(host,controls,readout,cfg){
+    let G=cfg.G!=null?cfg.G:3, a=cfg.a!=null?cfg.a:0.16, g=cfg.g!=null?cfg.g:0.92;
+    function N(t){ return G/(1+a*Math.pow(g,t)); }
+    function draw(){
+      const xmax=60, P=plotter({xmin:0,xmax:xmax,ymin:0,ymax:G*1.15});
+      P.axes({xlabel:"t (jaren)",ylabel:"N",xticks:6,yticks:5,ydec:1});
+      // asymptoot
+      P.seg(0,G,xmax,G,{stroke:"#e15b64",'stroke-dasharray':"6 5",'stroke-width':1.8});
+      P.txt(xmax*0.5,G*1.04,"grenswaarde G = "+fmt(G,2),{fill:"#c0434c",'font-weight':600,'text-anchor':"middle"});
+      P.curve(N,{});
+      P.pt(0,N(0),{fill:"#1aa06d"});
+      host.innerHTML=""; host.append(P.svg);
+      readout.innerHTML="Formule: <b>N = "+fmt(G,0)+" / (1 + "+fmt(a,2)+" · "+fmt(g,2)+"<sup>t</sup>)</b><br>"+
+        "Bij t = 0: N = "+fmt(N(0),3)+". De grafiek <b>stijgt</b> maar komt nooit boven <b>"+fmt(G,2)+"</b> — dat is de asymptoot.";
+    }
+    controls.append(slider({label:"grenswaarde G",min:2,max:5,step:.1,value:G,fmt:v=>fmt(v,1),on:v=>{G=v;draw();}}).wrap);
+    controls.append(slider({label:"groeifactor g (0–1 = stijgt naar G)",min:.80,max:.99,step:.01,value:g,fmt:v=>fmt(v,2),on:v=>{g=v;draw();}}).wrap);
+    draw();
+  },
+
+  /* log-schaal: zelfde exp.-data, lineaire vs log y-as */
+  logscale(host,controls,readout,cfg){
+    let logY=false; const start=100,g=0.93,xmax=40;
+    function draw(){
+      let P;
+      if(!logY){
+        P=plotter({xmin:0,xmax:xmax,ymin:0,ymax:110});
+        P.axes({xlabel:"jaren",ylabel:"index",xticks:4,yticks:5});
+        P.curve(x=>start*Math.pow(g,x),{});
+      }else{
+        // log-as: teken log10(waarde); ticks 1,10,100
+        const ymin=0,ymax=2.05; // log10
+        P=plotter({xmin:0,xmax:xmax,ymin:ymin,ymax:ymax});
+        P.axes({xlabel:"jaren",ylabel:"index (log)",xticks:4,yticks:2,yfmt:v=>fmt(Math.pow(10,v),0)});
+        P.curve(x=>Math.log10(start*Math.pow(g,x)),{});
+      }
+      host.innerHTML=""; host.append(P.svg);
+      readout.innerHTML= logY
+        ? "Op een <b>logaritmische as</b> wordt exponentiële afname een <b>rechte lijn</b>. Daarom kun je het vaste afnamepercentage zo aflezen."
+        : "Met een gewone as zie je een <b>kromme</b> die steeds vlakker daalt (exponentieel).";
+    }
+    const chip=h("button",{class:"chip"},"Logaritmische as");
+    chip.onclick=()=>{ logY=!logY; chip.classList.toggle("on",logY); draw(); };
+    controls.append(h("div",{class:"toggle-row"},[chip]));
+    draw();
+  },
+
+  /* machtsverband: y = a x^p, en effect van x ×1,5 */
+  power(host,controls,readout,cfg){
+    let p=cfg.p!=null?cfg.p:3, a=cfg.a!=null?cfg.a:0.001;
+    function draw(){
+      const xmax=50, ymax=a*Math.pow(xmax,p)*1.1||10;
+      const P=plotter({xmin:0,xmax:xmax,ymin:0,ymax:ymax});
+      P.axes({xlabel:"L",ylabel:"G",xticks:5,yticks:5});
+      P.curve(x=>a*Math.pow(x,p),{});
+      host.innerHTML=""; host.append(P.svg);
+      const factor=Math.pow(1.5,p);
+      readout.innerHTML="Machtsverband: <b>G = "+fmt(a,3)+" · L<sup>"+fmt(p,2)+"</sup></b><br>"+
+        "Als L met <b>50%</b> toeneemt (factor 1,5), wordt G <b>1,5<sup>"+fmt(p,2)+"</sup> = "+fmt(factor,3)+"×</b> zo groot — "+
+        "dat is een toename van <b>"+fmt((factor-1)*100,1)+"%</b>.";
+    }
+    controls.append(slider({label:"exponent p",min:0.2,max:3.5,step:.05,value:p,fmt:v=>fmt(v,2),on:v=>{p=v;draw();}}).wrap);
+    draw();
+  },
+
+  /* normale verdeling: gem + sd, gebied tussen a en b */
+  normal(host,controls,readout,cfg){
+    let mu=cfg.mu!=null?cfg.mu:6.2, sd=cfg.sd!=null?cfg.sd:0.5, lo=cfg.lo!=null?cfg.lo:5.7, hi=cfg.hi!=null?cfg.hi:7.2;
+    function phi(x){ return Math.exp(-0.5*((x-mu)/sd)**2)/(sd*Math.sqrt(2*Math.PI)); }
+    function cdf(x){ // standaardnormale benadering
+      const z=(x-mu)/sd; const t=1/(1+0.2316419*Math.abs(z));
+      const d=0.3989423*Math.exp(-z*z/2);
+      let pr=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));
+      pr= z>0 ? 1-pr : pr;
+      return pr;
+    }
+    function draw(){
+      const xmin=mu-4*sd,xmax=mu+4*sd, ymax=phi(mu)*1.15;
+      const P=plotter({xmin,xmax,ymin:0,ymax});
+      P.axes({xlabel:"cijfer",ylabel:"",xticks:8,yticks:4,xdec:1,yfmt:()=>""});
+      if(hi>lo) P.area(phi,Math.max(lo,xmin),Math.min(hi,xmax));
+      P.curve(phi,{});
+      [mu-sd,mu+sd].forEach(x=>P.seg(x,0,x,phi(x),{stroke:"#c8cde0",'stroke-dasharray':"3 3",'stroke-width':1}));
+      P.seg(mu,0,mu,phi(mu),{stroke:"#e0a106",'stroke-width':1.5});
+      host.innerHTML=""; host.append(P.svg);
+      const pct=(cdf(hi)-cdf(lo))*100;
+      readout.innerHTML="Gemiddelde μ = <b>"+fmt(mu,1)+"</b>, standaardafwijking σ = <b>"+fmt(sd,2)+"</b>.<br>"+
+        "Het gearceerde gebied tussen <b>"+fmt(lo,1)+"</b> en <b>"+fmt(hi,1)+"</b> ≈ <b>"+fmt(pct,1)+"%</b> van de groep.<br>"+
+        "<span style='color:var(--muted);font-size:13px'>Vuistregel: ±1σ ≈ 68%, ±2σ ≈ 95%, ±3σ ≈ 99,7%.</span>";
+    }
+    controls.append(slider({label:"gemiddelde μ",min:4,max:8,step:.1,value:mu,fmt:v=>fmt(v,1),on:v=>{mu=v;draw();}}).wrap);
+    controls.append(slider({label:"standaardafwijking σ",min:.2,max:1.2,step:.05,value:sd,fmt:v=>fmt(v,2),on:v=>{sd=v;draw();}}).wrap);
+    controls.append(slider({label:"ondergrens",min:3,max:8,step:.1,value:lo,fmt:v=>fmt(v,1),on:v=>{lo=v;draw();}}).wrap);
+    controls.append(slider({label:"bovengrens",min:4,max:9,step:.1,value:hi,fmt:v=>fmt(v,1),on:v=>{hi=v;draw();}}).wrap);
+    draw();
+  },
+
+  /* verschil tussen groepen: 2x2 tabel -> phi */
+  groups(host,controls,readout,cfg){
+    let a=cfg.a!=null?cfg.a:10184,b=cfg.b!=null?cfg.b:958,cc=cfg.c!=null?cfg.c:5045,d=cfg.d!=null?cfg.d:681;
+    function draw(){
+      const phi=(a*d-b*cc)/Math.sqrt((a+b)*(a+cc)*(b+d)*(cc+d));
+      let oordeel,kleur;
+      const ap=Math.abs(phi);
+      if(ap>=0.4){oordeel="GROOT";kleur="#e15b64";}
+      else if(ap>=0.2){oordeel="MIDDELMATIG";kleur="#e0a106";}
+      else{oordeel="GERING";kleur="#1aa06d";}
+      readout.innerHTML="φ = (a·d − b·c) / √((a+b)(a+c)(b+d)(c+d)) = <b>"+fmt(phi,3)+"</b><br>"+
+        "|φ| = "+fmt(ap,3)+" → het verschil is <b style='color:"+kleur+"'>"+oordeel+"</b>.<br>"+
+        "<span style='color:var(--muted);font-size:13px'>Regel: |φ|≥0,4 groot · 0,2–0,4 middelmatig · &lt;0,2 gering.</span>";
+    }
+    const tbl=h("div",{style:"display:grid;grid-template-columns:repeat(2,90px);gap:8px;margin:6px 0"});
+    [["a",a],["b",b],["c",cc],["d",d]].forEach(([name,val])=>{
+      const inp=h("input",{type:"number",value:val,style:"width:90px;padding:8px;border:1.5px solid var(--line);border-radius:8px;font-family:inherit"});
+      inp.addEventListener("input",()=>{ const v=+inp.value||0; if(name==="a")a=v;else if(name==="b")b=v;else if(name==="c")cc=v;else d=v; draw(); });
+      tbl.append(h("div",{},[h("div",{style:"font-size:11px;color:var(--muted)"},name),inp]));
+    });
+    host.style.padding="14px";
+    host.append(h("div",{html:"<b>2×2 kruistabel</b> (a,b boven / c,d onder):"}));
+    host.append(tbl);
+    controls.remove();
+    draw();
+  },
+
+  /* T-rex: totaal = K / L, met drempel */
+  trex(host,controls,readout,cfg){
+    let L=cfg.L!=null?cfg.L:19; const K=5e10, TH=2e9;
+    function draw(){
+      const xmin=15,xmax=35, ymax=K/xmin/1e9*1.05;
+      const P=plotter({xmin,xmax,ymin:0,ymax});
+      P.axes({xlabel:"gemiddelde leeftijd (jaar)",ylabel:"miljard",xticks:5,yticks:5,ydec:1});
+      P.seg(xmin,TH/1e9,xmax,TH/1e9,{stroke:"#e15b64",'stroke-dasharray':"6 5",'stroke-width':1.8});
+      P.txt(xmax-1,TH/1e9+0.12,"grens 2 miljard",{fill:"#c0434c",'font-weight':600,'text-anchor':"end"});
+      P.curve(x=>K/x/1e9,{});
+      P.pt(L,K/L/1e9,{fill:"#1aa06d"});
+      P.seg(L,0,L,K/L/1e9,{stroke:"#1aa06d",'stroke-dasharray':"3 3",'stroke-width':1});
+      host.innerHTML=""; host.append(P.svg);
+      const t=K/L/1e9;
+      readout.innerHTML="Bij een gemiddelde leeftijd van <b>"+L+" jaar</b> leefden er in totaal ≈ <b>"+fmt(t,2)+" miljard</b> T-rexen.<br>"+
+        (t>=2?"Dat is <b style='color:var(--good)'>≥ 2 miljard</b> ✓":"Dat is <b style='color:var(--bad)'>minder dan 2 miljard</b> ✗")+
+        " &nbsp;<span style='color:var(--muted);font-size:13px'>Hoe ouder ze werden, hoe minder T-rexen er totaal nodig waren.</span>";
+    }
+    controls.append(slider({label:"gemiddelde leeftijd L (jaar)",min:15,max:32,step:1,value:L,fmt:v=>fmt(v,0)+" jr",on:v=>{L=v;draw();}}).wrap);
+    draw();
+  }
+};
+
+/* =====================================================================
+   RENDER MODULE
+   ===================================================================== */
+const RENDERERS={theory:renderTheory,graph:renderGraph,worked:renderWorked,practice:renderPractice,quiz:renderQuiz};
+let current=0;
+function renderModule(idx){
+  current=idx;
+  const m=MODULES[idx];
+  const root=document.getElementById("content");
+  root.innerHTML="";
+  const head=h("div",{class:"mod-head"});
+  head.append(h("span",{class:"mod-tag"},"Module "+m.nr));
+  head.append(h("h2",{},[ (m.icon?m.icon+" ":"")+m.title ]));
+  if(m.lead) head.append(h("p",{class:"lead",html:m.lead}));
+  if(m.exam) head.append(h("div",{class:"exam-link"},"📄 Examenvragen in deze module: "+m.exam));
+  root.append(head);
+  (m.sections||[]).forEach(s=>{ s._mod=m.id; const r=RENDERERS[s.type]; if(r) root.append(r(s)); });
+  // pager
+  const pager=h("div",{class:"pager"});
+  pager.append(idx>0?h("button",{class:"btn ghost",onclick:()=>go(idx-1)},"← "+MODULES[idx-1].title):h("span"));
+  pager.append(idx<MODULES.length-1?h("button",{class:"btn",onclick:()=>go(idx+1)},MODULES[idx+1].title+" →"):h("span"));
+  root.append(pager);
+  document.getElementById("topbar-title").textContent=m.title;
+  renderNav(); window.scrollTo(0,0);
+  closeNav();
+}
+function go(i){ renderModule(i); }
+
+/* ---------- nav + progress ---------- */
+function renderNav(){
+  const ul=document.getElementById("navlist"); ul.innerHTML="";
+  MODULES.forEach((m,i)=>{
+    const done=store[m.id]&&store[m.id].done;
+    const btn=h("button",{class:"navbtn"+(i===current?" active":""),onclick:()=>go(i)},[
+      h("span",{class:"ic"},m.icon||"•"),
+      h("span",{},[h("span",{class:"nr"},"Module "+m.nr+" · "),m.title]),
+      done?h("span",{class:"check"},"✓"):null
+    ]);
+    ul.append(h("li",{},btn));
+  });
+}
+function updateProg(){
+  const done=MODULES.filter(m=>store[m.id]&&store[m.id].done).length;
+  document.getElementById("progtext").textContent=done+" / "+MODULES.length;
+  document.getElementById("progfill").style.width=(MODULES.length?done/MODULES.length*100:0)+"%";
+}
+/* mobile nav */
+function openNav(){document.getElementById("sidebar").classList.add("open");document.getElementById("backdrop").classList.add("show");}
+function closeNav(){document.getElementById("sidebar").classList.remove("open");document.getElementById("backdrop").classList.remove("show");}
+document.getElementById("hamburger").onclick=openNav;
+document.getElementById("backdrop").onclick=closeNav;
+document.getElementById("resetbtn").onclick=()=>{ if(confirm("Alle voortgang wissen?")){ store={}; saveStore(); renderNav(); updateProg(); } };
+
+/* =====================================================================
+   MODULE CONTENT
+   ===================================================================== */
+const MODULES = window.MODULES_DATA || [];
+
+/* boot */
+renderModule(0); updateProg();
+</script>
+</body>
+</html>
